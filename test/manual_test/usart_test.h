@@ -16,6 +16,6 @@
 void test_usart_txrx(void);
 void test_usart_txrx_it(void);
 
-#endif
+#endif // USART_TEST_H
 
 // *End of file*

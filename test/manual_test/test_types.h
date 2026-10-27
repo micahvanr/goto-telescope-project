@@ -35,6 +35,6 @@ typedef enum : uint8_t {
     MISC_TEST_PRINTF,
 } test_type_e;
 
-#endif
+#endif // TEST_TYPES_H
 
 // *End of file*

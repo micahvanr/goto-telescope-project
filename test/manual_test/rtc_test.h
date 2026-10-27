@@ -17,6 +17,6 @@ void test_rtc_alarm(void);
 void test_rtc_timestamp(void);
 void test_rtc_wakeup(void);
 
-#endif
+#endif // RTC_TEST_H
 
 // *End of file*
