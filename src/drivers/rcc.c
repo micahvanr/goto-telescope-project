@@ -1358,6 +1358,36 @@ void rcc_usart_togglable_clock(usart_reg_def const *const p_usartx, togglable_e 
 }
 
 //============================================================================//{
+//  Function: rcc_adc_toggable_clock
+//  Overview: Enable or disable clock to the specified ADC peripheral.
+//  Parameters:
+//      p_adcx: ADC register structure macro.
+//          ADCx (1-3)
+//      toggle:
+//          ENABLE
+//          DISABLE
+//  Return:
+//      None
+//  Note: Resets all ADCs
+//============================================================================//}
+void rcc_adc_toggable_clock(adc_reg_def *const p_adcx, togglable_e toggle)
+{
+
+    switch (toggle)
+    {
+        case ENABLE:
+            RCC->APB2ENR |= (ADC1 == p_adcx) ? RCC_APB2ENR_ADC1EN
+                          : (ADC2 == p_adcx) ? RCC_APB2ENR_ADC2EN
+                          : (ADC3 == p_adcx) ? RCC_APB2ENR_ADC3EN
+                                             : 0;
+            break;
+        case DISABLE:
+            RCC->APB2RSTR |= RCC_APB2RSTR_ADCRST;
+            break;
+    }
+}
+
+//============================================================================//{
 //  Function: rcc_get_pll_freq_hz
 //  Overview: Get the PLL clock frequency.
 //  Parameters:

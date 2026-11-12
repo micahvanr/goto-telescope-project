@@ -26,6 +26,7 @@
 //} Include Statements
 //=========================================//{
 
+#include "adc.h"
 #include "gpio.h"
 #include "i2c.h"
 #include "stm32f4xx.h"
@@ -202,6 +203,7 @@ void rcc_rtc_togglable_clock(togglable_e toggle);
 void rcc_syscfg_togglable_clock(togglable_e toggle);
 void rcc_tim_togglable_clock(tim_reg_def const *const p_timx, togglable_e toggle);
 void rcc_usart_togglable_clock(usart_reg_def const *const p_usartx, togglable_e toggle);
+void rcc_adc_toggable_clock(adc_reg_def *const p_adcx, togglable_e toggle);
 
 uint32_t rcc_get_pll_freq_hz(void);
 uint32_t rcc_get_sys_clock_freq_hz(void);
