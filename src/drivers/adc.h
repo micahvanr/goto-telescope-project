@@ -23,7 +23,10 @@
 //=========================================//{
 
 typedef enum : uint32_t {
-    ADC1_3_BASE_ADDR = ((APB2_BASE_ADDR) + (0x2000U)),
+    ADC1_BASE_ADDR       = ((APB2_BASE_ADDR) + (0x2000U)),
+    ADC2_BASE_ADDR       = ((APB2_BASE_ADDR) + (0x2100U)),
+    ADC3_BASE_ADDR       = ((APB2_BASE_ADDR) + (0x2200U)),
+    ADC_COMMON_BASE_ADDR = ((APB2_BASE_ADDR) + (0x2300U)),
 } adc_base_addr_e;
 
 //} Config Options (If multiple configs exist, name and separate them)
@@ -214,10 +217,10 @@ typedef struct {
 //                  Peripheral Structure Macros
 //======================================================================================//{
 
-#define ADC1       ((adc_reg_def *) ADC1_3_BASE_ADDR)
-#define ADC2       ((adc_reg_def *) ADC1_3_BASE_ADDR)
-#define ADC3       ((adc_reg_def *) ADC1_3_BASE_ADDR)
-#define ADC_COMMON ((adc_common_reg_def *) (ADC1_3_BASE_ADDR + 0x300))
+#define ADC1       ((adc_reg_def *) ADC1_BASE_ADDR)
+#define ADC2       ((adc_reg_def *) ADC2_BASE_ADDR)
+#define ADC3       ((adc_reg_def *) ADC3_BASE_ADDR)
+#define ADC_COMMON ((adc_common_reg_def *) (ADC_COMMON_BASE_ADDR))
 
 //======================================================================================//}
 //                  Public Function Prototypes
@@ -225,42 +228,44 @@ typedef struct {
 
 void adc_init(adc_handle *const p_adc_handle);
 
-void adc_start_regular_conversion(void);
-void adc_start_injected_conversion(void);
-uint32_t adc_get_regular_conversion(void);
-uint32_t adc_get_injected_1_conversion(void);
-uint32_t adc_get_injected_2_conversion(void);
-uint32_t adc_get_injected_3_conversion(void);
-uint32_t adc_get_injected_4_conversion(void);
-bool adc_is_ready_regular_conversion(void);
-bool adc_is_ready_injected_conversion(void);
-void adc_clear_overrun(void);
+void adc_start_regular_conversion(adc_reg_def *const p_adcx);
+void adc_start_injected_conversion(adc_reg_def *const p_adcx);
+uint32_t adc_get_regular_conversion(adc_reg_def *const p_adcx);
+uint32_t adc_get_injected_1_conversion(adc_reg_def *const p_adcx);
+uint32_t adc_get_injected_2_conversion(adc_reg_def *const p_adcx);
+uint32_t adc_get_injected_3_conversion(adc_reg_def *const p_adcx);
+uint32_t adc_get_injected_4_conversion(adc_reg_def *const p_adcx);
+bool adc_is_ready_regular_conversion(adc_reg_def *const p_adcx);
+bool adc_is_ready_injected_conversion(adc_reg_def *const p_adcx);
+void adc_clear_overrun(adc_reg_def *const p_adcx);
 
-void adc_on_off(togglable_e toggle);
+void adc_on_off(adc_reg_def *const p_adcx, togglable_e toggle);
 void adc_set_clock(adc_clk_prescaler_e clk_prescaler);
-void adc_set_regular_channel_seq(adc_channels_e const channel_seq[ADC_MAX_REGULAR_SEQ_LENGTH], uint8_t seq_length);
-void adc_set_regular_seq_length(uint8_t length);
+void adc_set_regular_channel_seq(adc_reg_def *const p_adcx, adc_channels_e const channel_seq[ADC_MAX_REGULAR_SEQ_LENGTH], uint8_t const seq_length);
+void adc_set_regular_seq_length(adc_reg_def *const p_adcx, uint8_t length);
 
-void adc_set_injected_channel_seq(adc_channels_e const channel_seq[ADC_MAX_INJECTED_SEQ_LENGTH],
+void adc_set_injected_channel_seq(adc_reg_def *const p_adcx,
+                                  adc_channels_e const channel_seq[ADC_MAX_INJECTED_SEQ_LENGTH],
                                   uint8_t const seq_length);
-void adc_set_injected_seq_length(uint8_t length);
+void adc_set_injected_seq_length(adc_reg_def *const p_adcx, uint8_t length);
 
-void adc_set_conversion_mode(adc_conversion_mode_e conversion_mode);
+void adc_set_conversion_mode(adc_reg_def *const p_adcx, adc_conversion_mode_e conversion_mode);
 
-void adc_set_data_alignment(adc_data_alginment_e data_alignment);
+void adc_set_data_alignment(adc_reg_def *const p_adcx, adc_data_alginment_e data_alignment);
 
-void adc_togglable_scan_mode(togglable_e toggle);
+void adc_togglable_scan_mode(adc_reg_def *const p_adcx, togglable_e toggle);
 
-void adc_togglable_regular_discont(togglable_e toggle);
-void adc_togglable_injected_discont(togglable_e toggle);
+void adc_togglable_regular_discont(adc_reg_def *const p_adcx, togglable_e toggle);
+void adc_togglable_injected_discont(adc_reg_def *const p_adcx, togglable_e toggle);
 
-void adc_set_channel_sampling_time(adc_channels_e channel, adc_sampling_time_e sampling_time);
+void adc_set_channel_sampling_time(adc_reg_def *const p_adcx, adc_channels_e channel, adc_sampling_time_e sampling_time);
 
-void adc_set_regular_conversion_trig(adc_external_trigger_e trigger, adc_regular_conversion_ev_trigger_e event_trigger);
-void adc_set_injected_conversion_trig(adc_external_trigger_e trigger,
+void adc_set_regular_conversion_trig(adc_reg_def *const p_adcx, adc_external_trigger_e trigger,
+                                     adc_regular_conversion_ev_trigger_e event_trigger);
+void adc_set_injected_conversion_trig(adc_reg_def *const p_adcx, adc_external_trigger_e trigger,
                                       adc_injected_conversion_ev_trigger_e event_trigger);
 
-void adc_set_resolution(adc_resolution_e resolution);
+void adc_set_resolution(adc_reg_def *const p_adcx, adc_resolution_e resolution);
 
 #endif // ADC_H
 

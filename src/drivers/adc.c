@@ -584,9 +584,9 @@ static inline void assert_injected_ev_trig_param(adc_injected_conversion_ev_trig
 
 static inline adc_seq_regs_e adc_get_seq_reg_num(adc_seq_nums_e const seq_num);
 static inline adc_sampling_time_regs_e adc_get_sampling_time_reg_num(adc_channels_e const channel_num);
-static inline void adc_configure_regular_group(adc_regular_config regular_conf);
-static inline void adc_configure_injected_group(adc_injected_config injected_conf);
-static inline uint32_t get_conversion(adc_groups_e group);
+static inline void adc_configure_regular_group(adc_reg_def *const p_adcx, adc_regular_config regular_conf);
+static inline void adc_configure_injected_group(adc_reg_def *const p_adcx, adc_injected_config injected_conf);
+static inline uint32_t get_conversion(adc_reg_def *const p_adcx, adc_groups_e group);
 //======================================================================================//}
 //                  Public Function Implementation
 //======================================================================================//{
@@ -604,90 +604,92 @@ static inline uint32_t get_conversion(adc_groups_e group);
 //============================================================================//}
 void adc_init(adc_handle *const p_adc_handle)
 {
+    // TODO: Make EOCS modifiable.
+
     rcc_adc_toggable_clock(p_adc_handle->p_adcx, ENABLE);
 
     adc_set_clock(p_adc_handle->adc_conf.clk_pre);
 
-    adc_on_off(ENABLE);
+    adc_on_off(p_adc_handle->p_adcx, ENABLE);
 
-    adc_set_conversion_mode(p_adc_handle->adc_conf.conversion_mode);
+    adc_set_conversion_mode(p_adc_handle->p_adcx, p_adc_handle->adc_conf.conversion_mode);
 
-    adc_set_data_alignment(p_adc_handle->adc_conf.data_alignment);
+    adc_set_data_alignment(p_adc_handle->p_adcx, p_adc_handle->adc_conf.data_alignment);
 
-    adc_togglable_scan_mode(p_adc_handle->adc_conf.scan);
+    adc_togglable_scan_mode(p_adc_handle->p_adcx, p_adc_handle->adc_conf.scan);
 
     // Subtract 1 as we are including 0 in the channel number.
     for (uint8_t channel_num = 0; channel_num <= ADC_NUM_OF_CHANNELS - 1; channel_num++)
     {
-        adc_set_channel_sampling_time((adc_channels_e) channel_num, p_adc_handle->adc_conf.sampling_time[channel_num]);
+        adc_set_channel_sampling_time(p_adc_handle->p_adcx, (adc_channels_e) channel_num, p_adc_handle->adc_conf.sampling_time[channel_num]);
     }
 
-    adc_set_resolution(p_adc_handle->adc_conf.resolution);
+    adc_set_resolution(p_adc_handle->p_adcx, p_adc_handle->adc_conf.resolution);
 
-    adc_configure_regular_group(p_adc_handle->regular_config);
+    adc_configure_regular_group(p_adc_handle->p_adcx, p_adc_handle->regular_config);
 
-    adc_configure_injected_group(p_adc_handle->injected_config);
+    adc_configure_injected_group(p_adc_handle->p_adcx, p_adc_handle->injected_config);
 }
 
-void adc_start_regular_conversion(void)
+void adc_start_regular_conversion(adc_reg_def *const p_adcx)
 {
-    ADC1->CR2 |= ADC_CR2_SWSTART;
+    p_adcx->CR2 |= ADC_CR2_SWSTART;
 }
 
-void adc_start_injected_conversion(void)
+void adc_start_injected_conversion(adc_reg_def *const p_adcx)
 {
-    ADC1->CR2 |= ADC_CR2_JSWSTART;
+    p_adcx->CR2 |= ADC_CR2_JSWSTART;
 }
 
-uint32_t adc_get_regular_conversion(void)
+uint32_t adc_get_regular_conversion(adc_reg_def *const p_adcx)
 {
-    return get_conversion(ADC_GROUP_REGULAR);
+    return get_conversion(p_adcx, ADC_GROUP_REGULAR);
 }
 
-uint32_t adc_get_injected_1_conversion(void)
+uint32_t adc_get_injected_1_conversion(adc_reg_def *const p_adcx)
 {
-    return get_conversion(ADC_GROUP_INJECTED_1);
+    return get_conversion(p_adcx, ADC_GROUP_INJECTED_1);
 }
 
-uint32_t adc_get_injected_2_conversion(void)
+uint32_t adc_get_injected_2_conversion(adc_reg_def *const p_adcx)
 {
-    return get_conversion(ADC_GROUP_INJECTED_2);
+    return get_conversion(p_adcx, ADC_GROUP_INJECTED_2);
 }
 
-uint32_t adc_get_injected_3_conversion(void)
+uint32_t adc_get_injected_3_conversion(adc_reg_def *const p_adcx)
 {
-    return get_conversion(ADC_GROUP_INJECTED_3);
+    return get_conversion(p_adcx, ADC_GROUP_INJECTED_3);
 }
 
-uint32_t adc_get_injected_4_conversion(void)
+uint32_t adc_get_injected_4_conversion(adc_reg_def *const p_adcx)
 {
-    return get_conversion(ADC_GROUP_INJECTED_4);
+    return get_conversion(p_adcx, ADC_GROUP_INJECTED_4);
 }
 
-bool adc_is_ready_regular_conversion(void)
+bool adc_is_ready_regular_conversion(adc_reg_def *const p_adcx)
 {
-    return (ADC1->SR >> ADC_SR_EOC_POS) & ADC_SR_EOC_MASK;
+    return (p_adcx->SR >> ADC_SR_EOC_POS) & ADC_SR_EOC_MASK;
 }
 
-bool adc_is_ready_injected_conversion(void)
+bool adc_is_ready_injected_conversion(adc_reg_def *const p_adcx)
 {
-    return (ADC1->SR >> ADC_SR_JEOC_POS) & ADC_SR_JEOC_MASK;
+    return (p_adcx->SR >> ADC_SR_JEOC_POS) & ADC_SR_JEOC_MASK;
 }
 
-void adc_clear_overrun(void)
+void adc_clear_overrun(adc_reg_def *const p_adcx)
 {
-    ADC1->SR &= ~ADC_SR_OVR;
+    p_adcx->SR &= ~ADC_SR_OVR;
 }
 
-void adc_on_off(togglable_e toggle)
+void adc_on_off(adc_reg_def *const p_adcx, togglable_e toggle)
 {
     switch (toggle)
     {
         case ENABLE:
-            ADC1->CR2 |= ADC_CR2_ADON;
+            p_adcx->CR2 |= ADC_CR2_ADON;
             break;
         case DISABLE:
-            ADC1->CR2 &= ~ADC_CR2_ADON;
+            p_adcx->CR2 &= ~ADC_CR2_ADON;
             break;
     }
 }
@@ -700,11 +702,12 @@ void adc_set_clock(adc_clk_prescaler_e clk_prescaler)
     ADC_COMMON->CCR |= clk_prescaler << ADC_CCR_ADCPRE_POS;
 }
 
-void adc_set_regular_channel_seq(adc_channels_e const channel_seq[ADC_MAX_REGULAR_SEQ_LENGTH], uint8_t const seq_length)
+void adc_set_regular_channel_seq(adc_reg_def *const p_adcx,
+                                 adc_channels_e const channel_seq[ADC_MAX_REGULAR_SEQ_LENGTH], uint8_t const seq_length)
 {
     ASSERT(ADC_MAX_REGULAR_SEQ_LENGTH >= seq_length);
 
-    adc_set_regular_seq_length(seq_length);
+    adc_set_regular_seq_length(p_adcx, seq_length);
 
     for (uint8_t curr_seq_num = ADC_SEQ_NUM_1; curr_seq_num < seq_length; curr_seq_num++)
     {
@@ -713,91 +716,92 @@ void adc_set_regular_channel_seq(adc_channels_e const channel_seq[ADC_MAX_REGULA
 
         adc_seq_nums_e const seq_num_in_reg = (curr_seq_num % ADC_NUM_SEQS_IN_EA_REG) * ADC_SEQ_BIT_WIDTH;
 
-        ADC1->SQR[seq_reg] &= ~(ADC_SQR3_SQ1_MASK << seq_num_in_reg);
-        ADC1->SQR[seq_reg] |= channel_seq[curr_seq_num] << seq_num_in_reg;
+        p_adcx->SQR[seq_reg] &= ~(ADC_SQR3_SQ1_MASK << seq_num_in_reg);
+        p_adcx->SQR[seq_reg] |= channel_seq[curr_seq_num] << seq_num_in_reg;
     }
 }
 
-void adc_set_regular_seq_length(uint8_t length)
+void adc_set_regular_seq_length(adc_reg_def *const p_adcx, uint8_t length)
 {
-    ADC1->SQR[ADC_SEQ_REG_NUM_1] &= ~(ADC_SQR1_L_MASK << ADC_SQR1_L_POS);
-    ADC1->SQR[ADC_SEQ_REG_NUM_1] |= ((length - 1) << ADC_SQR1_L_POS);
+    p_adcx->SQR[ADC_SEQ_REG_NUM_1] &= ~(ADC_SQR1_L_MASK << ADC_SQR1_L_POS);
+    p_adcx->SQR[ADC_SEQ_REG_NUM_1] |= ((length - 1) << ADC_SQR1_L_POS);
 }
 
-void adc_set_injected_channel_seq(adc_channels_e const channel_seq[ADC_MAX_INJECTED_SEQ_LENGTH],
+void adc_set_injected_channel_seq(adc_reg_def *const p_adcx,
+                                  adc_channels_e const channel_seq[ADC_MAX_INJECTED_SEQ_LENGTH],
                                   uint8_t const seq_length)
 {
     ASSERT(ADC_MAX_INJECTED_SEQ_LENGTH >= seq_length);
 
-    adc_set_injected_seq_length(seq_length);
+    adc_set_injected_seq_length(p_adcx, seq_length);
 
     for (uint8_t curr_seq_num = ADC_SEQ_NUM_1; curr_seq_num < seq_length; curr_seq_num++)
     {
         adc_seq_nums_e const seq_num_in_reg = (curr_seq_num % ADC_NUM_SEQS_IN_EA_REG) * ADC_SEQ_BIT_WIDTH;
 
-        ADC1->JSQR &= ~(ADC_JSQR_JSQ1_MASK << seq_num_in_reg);
-        ADC1->JSQR |= channel_seq[curr_seq_num] << seq_num_in_reg;
+        p_adcx->JSQR &= ~(ADC_JSQR_JSQ1_MASK << seq_num_in_reg);
+        p_adcx->JSQR |= channel_seq[curr_seq_num] << seq_num_in_reg;
     }
 }
 
-void adc_set_injected_seq_length(uint8_t length)
+void adc_set_injected_seq_length(adc_reg_def *const p_adcx, uint8_t length)
 {
-    ADC1->JSQR &= ~(ADC_JSQR_JL_MASK << ADC_JSQR_JL_POS);
-    ADC1->JSQR |= ((length - 1) << ADC_JSQR_JL_POS);
+    p_adcx->JSQR &= ~(ADC_JSQR_JL_MASK << ADC_JSQR_JL_POS);
+    p_adcx->JSQR |= ((length - 1) << ADC_JSQR_JL_POS);
 }
 
-void adc_set_conversion_mode(adc_conversion_mode_e conversion_mode)
+void adc_set_conversion_mode(adc_reg_def *const p_adcx, adc_conversion_mode_e conversion_mode)
 {
-    ADC1->CR2 &= ~(ADC_CR2_CONT_MASK << ADC_CR2_CONT_POS);
-    ADC1->CR2 |= conversion_mode << ADC_CR2_CONT_POS;
+    p_adcx->CR2 &= ~(ADC_CR2_CONT_MASK << ADC_CR2_CONT_POS);
+    p_adcx->CR2 |= conversion_mode << ADC_CR2_CONT_POS;
 }
 
-void adc_set_data_alignment(adc_data_alginment_e data_alignment)
+void adc_set_data_alignment(adc_reg_def *const p_adcx, adc_data_alginment_e data_alignment)
 {
-    ADC1->CR2 &= ~(ADC_CR2_ALIGN_MASK << ADC_CR2_ALIGN_POS);
-    ADC1->CR2 |= data_alignment << ADC_CR2_ALIGN_POS;
+    p_adcx->CR2 &= ~(ADC_CR2_ALIGN_MASK << ADC_CR2_ALIGN_POS);
+    p_adcx->CR2 |= data_alignment << ADC_CR2_ALIGN_POS;
 }
 
-void adc_togglable_scan_mode(togglable_e toggle)
+void adc_togglable_scan_mode(adc_reg_def *const p_adcx, togglable_e toggle)
 {
     switch (toggle)
     {
         case ENABLE:
-            ADC1->CR1 |= ADC_CR1_SCAN;
+            p_adcx->CR1 |= ADC_CR1_SCAN;
             break;
         case DISABLE:
-            ADC1->CR1 &= ~ADC_CR1_SCAN;
+            p_adcx->CR1 &= ~ADC_CR1_SCAN;
             break;
     }
 }
 
-void adc_togglable_regular_discont(togglable_e toggle)
+void adc_togglable_regular_discont(adc_reg_def *const p_adcx, togglable_e toggle)
 {
     switch (toggle)
     {
         case ENABLE:
-            ADC1->CR1 |= ADC_CR1_DISCEN;
+            p_adcx->CR1 |= ADC_CR1_DISCEN;
             break;
         case DISABLE:
-            ADC1->CR1 &= ~ADC_CR1_DISCEN;
+            p_adcx->CR1 &= ~ADC_CR1_DISCEN;
             break;
     }
 }
 
-void adc_togglable_injected_discont(togglable_e toggle)
+void adc_togglable_injected_discont(adc_reg_def *const p_adcx, togglable_e toggle)
 {
     switch (toggle)
     {
         case ENABLE:
-            ADC1->CR1 |= ADC_CR1_JDISCEN;
+            p_adcx->CR1 |= ADC_CR1_JDISCEN;
             break;
         case DISABLE:
-            ADC1->CR1 &= ~ADC_CR1_JDISCEN;
+            p_adcx->CR1 &= ~ADC_CR1_JDISCEN;
             break;
     }
 }
 
-void adc_set_channel_sampling_time(adc_channels_e channel, adc_sampling_time_e sampling_time)
+void adc_set_channel_sampling_time(adc_reg_def *const p_adcx, adc_channels_e channel, adc_sampling_time_e sampling_time)
 {
     assert_sampling_time_param(sampling_time);
 
@@ -806,41 +810,42 @@ void adc_set_channel_sampling_time(adc_channels_e channel, adc_sampling_time_e s
     // "channel % 10" because 10 channels in first sample register.
     adc_channels_e const channel_num_in_reg = (channel % 10) * ADC_SAMPLING_TIME_BIT_WIDTH;
 
-    ADC1->SMPR[sampling_time_reg_num] &= ~(ADC_SMPR1_SMPX_X_MASK << channel_num_in_reg);
-    ADC1->SMPR[sampling_time_reg_num] |= sampling_time << channel_num_in_reg;
+    p_adcx->SMPR[sampling_time_reg_num] &= ~(ADC_SMPR1_SMPX_X_MASK << channel_num_in_reg);
+    p_adcx->SMPR[sampling_time_reg_num] |= sampling_time << channel_num_in_reg;
 }
 
-void adc_set_regular_conversion_trig(adc_external_trigger_e trigger, adc_regular_conversion_ev_trigger_e event_trigger)
+void adc_set_regular_conversion_trig(adc_reg_def *const p_adcx, adc_external_trigger_e trigger,
+                                     adc_regular_conversion_ev_trigger_e event_trigger)
 {
     assert_trigger_param(trigger);
     assert_regular_ev_trig_param(event_trigger);
 
-    ADC1->CR2 &= ~(ADC_CR2_EXTEN_MASK << ADC_CR2_EXTEN_POS);
-    ADC1->CR2 |= trigger << ADC_CR2_EXTEN_POS;
+    p_adcx->CR2 &= ~(ADC_CR2_EXTEN_MASK << ADC_CR2_EXTEN_POS);
+    p_adcx->CR2 |= trigger << ADC_CR2_EXTEN_POS;
 
-    ADC1->CR2 &= ~(ADC_CR2_EXTSEL_MASK << ADC_CR2_EXTSEL_POS);
-    ADC1->CR2 |= event_trigger << ADC_CR2_EXTSEL_POS;
+    p_adcx->CR2 &= ~(ADC_CR2_EXTSEL_MASK << ADC_CR2_EXTSEL_POS);
+    p_adcx->CR2 |= event_trigger << ADC_CR2_EXTSEL_POS;
 }
 
-void adc_set_injected_conversion_trig(adc_external_trigger_e trigger,
+void adc_set_injected_conversion_trig(adc_reg_def *const p_adcx, adc_external_trigger_e trigger,
                                       adc_injected_conversion_ev_trigger_e event_trigger)
 {
     assert_trigger_param(trigger);
     assert_injected_ev_trig_param(event_trigger);
 
-    ADC1->CR2 &= ~(ADC_CR2_JEXTEN_MASK << ADC_CR2_JEXTEN_POS);
-    ADC1->CR2 |= trigger << ADC_CR2_JEXTEN_POS;
+    p_adcx->CR2 &= ~(ADC_CR2_JEXTEN_MASK << ADC_CR2_JEXTEN_POS);
+    p_adcx->CR2 |= trigger << ADC_CR2_JEXTEN_POS;
 
-    ADC1->CR2 &= ~(ADC_CR2_JEXTSEL_MASK << ADC_CR2_JEXTSEL_POS);
-    ADC1->CR2 |= event_trigger << ADC_CR2_JEXTSEL_POS;
+    p_adcx->CR2 &= ~(ADC_CR2_JEXTSEL_MASK << ADC_CR2_JEXTSEL_POS);
+    p_adcx->CR2 |= event_trigger << ADC_CR2_JEXTSEL_POS;
 }
 
-void adc_set_resolution(adc_resolution_e resolution)
+void adc_set_resolution(adc_reg_def *const p_adcx, adc_resolution_e resolution)
 {
     assert_resolution_param(resolution);
 
-    ADC1->CR1 &= ~(ADC_CR1_RES_MASK << ADC_CR1_RES_POS);
-    ADC1->CR1 |= resolution << ADC_CR1_RES_POS;
+    p_adcx->CR1 &= ~(ADC_CR1_RES_MASK << ADC_CR1_RES_POS);
+    p_adcx->CR1 |= resolution << ADC_CR1_RES_POS;
 }
 
 //======================================================================================//}
@@ -959,36 +964,36 @@ static inline adc_sampling_time_regs_e adc_get_sampling_time_reg_num(adc_channel
     return sampling_time_reg_num;
 }
 
-static inline void adc_configure_regular_group(adc_regular_config regular_conf)
+static inline void adc_configure_regular_group(adc_reg_def *const p_adcx, adc_regular_config regular_conf)
 {
     if (regular_conf.regular_channel_length != 0)
     {
-        adc_set_regular_channel_seq(regular_conf.regular_channel_seq, regular_conf.regular_channel_length);
+        adc_set_regular_channel_seq(p_adcx, regular_conf.regular_channel_seq, regular_conf.regular_channel_length);
     }
 
-    adc_togglable_regular_discont(regular_conf.regular_discont);
+    adc_togglable_regular_discont(p_adcx, regular_conf.regular_discont);
 
-    adc_set_regular_conversion_trig(regular_conf.regular_external_trig_en, regular_conf.regular_external_ev);
+    adc_set_regular_conversion_trig(p_adcx, regular_conf.regular_external_trig_en, regular_conf.regular_external_ev);
 }
 
-static inline void adc_configure_injected_group(adc_injected_config injected_conf)
+static inline void adc_configure_injected_group(adc_reg_def *const p_adcx, adc_injected_config injected_conf)
 {
     if (injected_conf.injected_channel_length != 0)
     {
-        adc_set_injected_channel_seq(injected_conf.injected_channel_seq, injected_conf.injected_channel_length);
+        adc_set_injected_channel_seq(p_adcx, injected_conf.injected_channel_seq, injected_conf.injected_channel_length);
     }
 
-    adc_togglable_injected_discont(injected_conf.injected_discont);
+    adc_togglable_injected_discont(p_adcx, injected_conf.injected_discont);
 
-    adc_set_injected_conversion_trig(injected_conf.injected_external_trig_en, injected_conf.injected_external_en);
+    adc_set_injected_conversion_trig(p_adcx, injected_conf.injected_external_trig_en, injected_conf.injected_external_en);
 }
 
-static inline uint32_t get_conversion(adc_groups_e group)
+static inline uint32_t get_conversion(adc_reg_def *const p_adcx, adc_groups_e group)
 {
-    ADC1->SR &= ~ADC_SR_OVR;
+    p_adcx->SR &= ~ADC_SR_OVR;
 
-    uint32_t const adc_cr1 = ADC1->CR1;
-    uint32_t const adc_cr2 = ADC1->CR2;
+    uint32_t const adc_cr1 = p_adcx->CR1;
+    uint32_t const adc_cr2 = p_adcx->CR2;
 
     adc_resolution_e resolution    = (adc_cr1 >> ADC_CR1_RES_POS) & ADC_CR1_RES_MASK;
     adc_data_alginment_e alignment = (adc_cr2 >> ADC_CR2_ALIGN_POS) & ADC_CR2_ALIGN_MASK;
@@ -1003,19 +1008,19 @@ static inline uint32_t get_conversion(adc_groups_e group)
     switch (group)
     {
         case ADC_GROUP_REGULAR:
-            data = ADC1->DR;
+            data = p_adcx->DR;
             break;
         case ADC_GROUP_INJECTED_1:
-            data = ADC1->JDR[0];
+            data = p_adcx->JDR[0];
             break;
         case ADC_GROUP_INJECTED_2:
-            data = ADC1->JDR[1];
+            data = p_adcx->JDR[1];
             break;
         case ADC_GROUP_INJECTED_3:
-            data = ADC1->JDR[2];
+            data = p_adcx->JDR[2];
             break;
         case ADC_GROUP_INJECTED_4:
-            data = ADC1->JDR[3];
+            data = p_adcx->JDR[3];
             break;
     }
 
