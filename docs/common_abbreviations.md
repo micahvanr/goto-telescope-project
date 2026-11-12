@@ -10,12 +10,16 @@ be avoided but the ones listed in this table are okay to use.
 | alt | alternate |
 | comm | communication |
 | config | configure |
+| curr | current |
 | def | definition |
 | di | disable |
+| discont | discontinuous |
+| ea | each |
 | en | enable |
 | err | error |
 | ev | event |
 | exti | external interrupt/event controller |
+| ext | external |
 | fn | function |
 | freq | frequency |
 | ft | falling trigger |
@@ -40,8 +44,10 @@ be avoided but the ones listed in this table are okay to use.
 | rtc | real time clock |
 | rx | receive |
 | sel | select |
+| seq | sequence |
 | temp | temporary |
 | tim | timer |
+| trig | trigger |
 | tx | transmit |
 | usart | universal synchronous asynchronous receiver transmitter |
 | usec | microsecond |
