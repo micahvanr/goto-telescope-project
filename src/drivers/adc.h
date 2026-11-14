@@ -42,6 +42,34 @@ typedef enum : uint32_t {
 } adc_clk_prescaler_e;
 
 typedef enum : uint32_t {
+    ADC_RESOLUTION_12_BIT = 0b00, // 15 ADCCLK cycles
+    ADC_RESOLUTION_10_BIT = 0b01, // 13 ADCCLK cycles
+    ADC_RESOLUTION_8_BIT  = 0b10, // 11 ADCCLK cycles
+    ADC_RESOLUTION_6_BIT  = 0b11, // 9 ADCCLK cycles
+} adc_resolution_e;
+
+typedef enum : uint32_t {
+    ADC_SAMPLING_TIME_3_CYCLES   = 0b000,
+    ADC_SAMPLING_TIME_15_CYCLES  = 0b001,
+    ADC_SAMPLING_TIME_28_CYCLES  = 0b010,
+    ADC_SAMPLING_TIME_56_CYCLES  = 0b011,
+    ADC_SAMPLING_TIME_84_CYCLES  = 0b100,
+    ADC_SAMPLING_TIME_112_CYCLES = 0b101,
+    ADC_SAMPLING_TIME_144_CYCLES = 0b110,
+    ADC_SAMPLING_TIME_480_CYCLES = 0b111,
+} adc_sampling_time_e;
+
+typedef enum : uint32_t {
+    ADC_DATA_ALIGNMENT_RIGHT = 0b0,
+    ADC_DATA_ALIGNMENT_LEFT  = 0b1,
+} adc_data_alginment_e;
+
+typedef enum : uint32_t {
+    ADC_CONVERSION_MODE_SINGLE     = 0b0,
+    ADC_CONVERSION_MODE_CONTINUOUS = 0b1,
+} adc_conversion_mode_e;
+
+typedef enum : uint32_t {
     ADC_IN0  = 0b00000,
     ADC_IN1  = 0b00001,
     ADC_IN2  = 0b00010,
@@ -62,27 +90,6 @@ typedef enum : uint32_t {
     ADC_IN17 = 0b10001,
     ADC_IN18 = 0b10010,
 } adc_channels_e;
-
-typedef enum : uint32_t {
-    ADC_CONVERSION_MODE_SINGLE     = 0b0,
-    ADC_CONVERSION_MODE_CONTINUOUS = 0b1,
-} adc_conversion_mode_e;
-
-typedef enum : uint32_t {
-    ADC_SAMPLING_TIME_3_CYCLES   = 0b000,
-    ADC_SAMPLING_TIME_15_CYCLES  = 0b001,
-    ADC_SAMPLING_TIME_28_CYCLES  = 0b010,
-    ADC_SAMPLING_TIME_56_CYCLES  = 0b011,
-    ADC_SAMPLING_TIME_84_CYCLES  = 0b100,
-    ADC_SAMPLING_TIME_112_CYCLES = 0b101,
-    ADC_SAMPLING_TIME_144_CYCLES = 0b110,
-    ADC_SAMPLING_TIME_480_CYCLES = 0b111,
-} adc_sampling_time_e;
-
-typedef enum : uint32_t {
-    ADC_DATA_ALIGNMENT_RIGHT = 0b0,
-    ADC_DATA_ALIGNMENT_LEFT  = 0b1,
-} adc_data_alginment_e;
 
 typedef enum : uint32_t {
     ADC_EXTERNAL_TRIGGER_DISABLED       = 0b00,
@@ -128,13 +135,6 @@ typedef enum : uint32_t {
     ADC_INJECTED_EV_TRIG_TIMER8_CC4_EV    = 0b1110,
     ADC_INJECTED_EV_TRIG_EXTI_LINE_NUM_15 = 0b1111,
 } adc_injected_conversion_ev_trigger_e;
-
-typedef enum : uint32_t {
-    ADC_RESOLUTION_12_BIT = 0b00, // 15 ADCCLK cycles
-    ADC_RESOLUTION_10_BIT = 0b01, // 13 ADCCLK cycles
-    ADC_RESOLUTION_8_BIT  = 0b10, // 11 ADCCLK cycles
-    ADC_RESOLUTION_6_BIT  = 0b11, // 9 ADCCLK cycles
-} adc_resolution_e;
 
 //} API Function Argument/Return Options
 //=========================================//{
@@ -188,6 +188,7 @@ typedef struct {
     adc_sampling_time_e sampling_time[ADC_NUM_OF_CHANNELS]; // Default: ADC_SAMPLING_TIME_3_CYCLES
     adc_data_alginment_e data_alignment;                    // Default: ADC_DATA_ALIGNMENT_RIGHT
     adc_conversion_mode_e conversion_mode;                  // Default: ADC_CONVERSION_MODE_SINGLE
+
 } adc_config;
 
 typedef struct {
