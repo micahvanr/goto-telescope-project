@@ -70,6 +70,11 @@ typedef enum : uint32_t {
 } adc_conversion_mode_e;
 
 typedef enum : uint32_t {
+    ADC_EOC_SEL_SEQUENCE = 0b0,
+    ADC_EOC_SEL_EACH     = 0b1,
+} adc_end_of_conversion_sel_e;
+
+typedef enum : uint32_t {
     ADC_IN0  = 0b00000,
     ADC_IN1  = 0b00001,
     ADC_IN2  = 0b00010,
@@ -188,7 +193,7 @@ typedef struct {
     adc_sampling_time_e sampling_time[ADC_NUM_OF_CHANNELS]; // Default: ADC_SAMPLING_TIME_3_CYCLES
     adc_data_alginment_e data_alignment;                    // Default: ADC_DATA_ALIGNMENT_RIGHT
     adc_conversion_mode_e conversion_mode;                  // Default: ADC_CONVERSION_MODE_SINGLE
-
+    adc_end_of_conversion_sel_e eoc_sel;                    // Default: ADC_EOC_SEL_SEQUENCE
 } adc_config;
 
 typedef struct {
@@ -242,7 +247,9 @@ void adc_clear_overrun(adc_reg_def *const p_adcx);
 
 void adc_on_off(adc_reg_def *const p_adcx, togglable_e toggle);
 void adc_set_clock(adc_clk_prescaler_e clk_prescaler);
-void adc_set_regular_channel_seq(adc_reg_def *const p_adcx, adc_channels_e const channel_seq[ADC_MAX_REGULAR_SEQ_LENGTH], uint8_t const seq_length);
+void adc_set_regular_channel_seq(adc_reg_def *const p_adcx,
+                                 adc_channels_e const channel_seq[ADC_MAX_REGULAR_SEQ_LENGTH],
+                                 uint8_t const seq_length);
 void adc_set_regular_seq_length(adc_reg_def *const p_adcx, uint8_t length);
 
 void adc_set_injected_channel_seq(adc_reg_def *const p_adcx,
@@ -259,7 +266,8 @@ void adc_togglable_scan_mode(adc_reg_def *const p_adcx, togglable_e toggle);
 void adc_togglable_regular_discont(adc_reg_def *const p_adcx, togglable_e toggle);
 void adc_togglable_injected_discont(adc_reg_def *const p_adcx, togglable_e toggle);
 
-void adc_set_channel_sampling_time(adc_reg_def *const p_adcx, adc_channels_e channel, adc_sampling_time_e sampling_time);
+void adc_set_channel_sampling_time(adc_reg_def *const p_adcx, adc_channels_e channel,
+                                   adc_sampling_time_e sampling_time);
 
 void adc_set_regular_conversion_trig(adc_reg_def *const p_adcx, adc_external_trigger_e trigger,
                                      adc_regular_conversion_ev_trigger_e event_trigger);
@@ -267,6 +275,8 @@ void adc_set_injected_conversion_trig(adc_reg_def *const p_adcx, adc_external_tr
                                       adc_injected_conversion_ev_trigger_e event_trigger);
 
 void adc_set_resolution(adc_reg_def *const p_adcx, adc_resolution_e resolution);
+
+void adc_set_end_of_conversion(adc_reg_def *const p_adcx, adc_end_of_conversion_sel_e eoc_sel);
 
 #endif // ADC_H
 

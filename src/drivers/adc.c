@@ -581,6 +581,7 @@ static inline void assert_resolution_param(adc_resolution_e resolution);
 static inline void assert_trigger_param(adc_external_trigger_e trigger);
 static inline void assert_regular_ev_trig_param(adc_regular_conversion_ev_trigger_e event_trigger);
 static inline void assert_injected_ev_trig_param(adc_injected_conversion_ev_trigger_e injected_trigger);
+static inline void assert_eoc_sel_param(adc_end_of_conversion_sel_e eoc_sel);
 
 static inline adc_seq_regs_e adc_get_seq_reg_num(adc_seq_nums_e const seq_num);
 static inline adc_sampling_time_regs_e adc_get_sampling_time_reg_num(adc_channels_e const channel_num);
@@ -604,8 +605,6 @@ static inline uint32_t get_conversion(adc_reg_def *const p_adcx, adc_groups_e gr
 //============================================================================//}
 void adc_init(adc_handle *const p_adc_handle)
 {
-    // TODO: Make EOCS modifiable.
-
     rcc_adc_toggable_clock(p_adc_handle->p_adcx, ENABLE);
 
     adc_set_clock(p_adc_handle->adc_conf.clk_pre);
@@ -621,10 +620,13 @@ void adc_init(adc_handle *const p_adc_handle)
     // Subtract 1 as we are including 0 in the channel number.
     for (uint8_t channel_num = 0; channel_num <= ADC_NUM_OF_CHANNELS - 1; channel_num++)
     {
-        adc_set_channel_sampling_time(p_adc_handle->p_adcx, (adc_channels_e) channel_num, p_adc_handle->adc_conf.sampling_time[channel_num]);
+        adc_set_channel_sampling_time(p_adc_handle->p_adcx, (adc_channels_e) channel_num,
+                                      p_adc_handle->adc_conf.sampling_time[channel_num]);
     }
 
     adc_set_resolution(p_adc_handle->p_adcx, p_adc_handle->adc_conf.resolution);
+
+    adc_set_end_of_conversion(p_adc_handle->p_adcx, p_adc_handle->adc_conf.eoc_sel);
 
     adc_configure_regular_group(p_adc_handle->p_adcx, p_adc_handle->regular_config);
 
@@ -681,7 +683,7 @@ void adc_clear_overrun(adc_reg_def *const p_adcx)
     p_adcx->SR &= ~ADC_SR_OVR;
 }
 
-void adc_on_off(adc_reg_def *const p_adcx, togglable_e toggle)
+void adc_on_off(adc_reg_def *const p_adcx, togglable_e const toggle)
 {
     switch (toggle)
     {
@@ -694,7 +696,7 @@ void adc_on_off(adc_reg_def *const p_adcx, togglable_e toggle)
     }
 }
 
-void adc_set_clock(adc_clk_prescaler_e clk_prescaler)
+void adc_set_clock(adc_clk_prescaler_e const clk_prescaler)
 {
     assert_clk_pre_param(clk_prescaler);
 
@@ -721,7 +723,7 @@ void adc_set_regular_channel_seq(adc_reg_def *const p_adcx,
     }
 }
 
-void adc_set_regular_seq_length(adc_reg_def *const p_adcx, uint8_t length)
+void adc_set_regular_seq_length(adc_reg_def *const p_adcx, uint8_t const length)
 {
     p_adcx->SQR[ADC_SEQ_REG_NUM_1] &= ~(ADC_SQR1_L_MASK << ADC_SQR1_L_POS);
     p_adcx->SQR[ADC_SEQ_REG_NUM_1] |= ((length - 1) << ADC_SQR1_L_POS);
@@ -744,25 +746,25 @@ void adc_set_injected_channel_seq(adc_reg_def *const p_adcx,
     }
 }
 
-void adc_set_injected_seq_length(adc_reg_def *const p_adcx, uint8_t length)
+void adc_set_injected_seq_length(adc_reg_def *const p_adcx, uint8_t const length)
 {
     p_adcx->JSQR &= ~(ADC_JSQR_JL_MASK << ADC_JSQR_JL_POS);
     p_adcx->JSQR |= ((length - 1) << ADC_JSQR_JL_POS);
 }
 
-void adc_set_conversion_mode(adc_reg_def *const p_adcx, adc_conversion_mode_e conversion_mode)
+void adc_set_conversion_mode(adc_reg_def *const p_adcx, adc_conversion_mode_e const conversion_mode)
 {
     p_adcx->CR2 &= ~(ADC_CR2_CONT_MASK << ADC_CR2_CONT_POS);
     p_adcx->CR2 |= conversion_mode << ADC_CR2_CONT_POS;
 }
 
-void adc_set_data_alignment(adc_reg_def *const p_adcx, adc_data_alginment_e data_alignment)
+void adc_set_data_alignment(adc_reg_def *const p_adcx, adc_data_alginment_e const data_alignment)
 {
     p_adcx->CR2 &= ~(ADC_CR2_ALIGN_MASK << ADC_CR2_ALIGN_POS);
     p_adcx->CR2 |= data_alignment << ADC_CR2_ALIGN_POS;
 }
 
-void adc_togglable_scan_mode(adc_reg_def *const p_adcx, togglable_e toggle)
+void adc_togglable_scan_mode(adc_reg_def *const p_adcx, togglable_e const toggle)
 {
     switch (toggle)
     {
@@ -775,7 +777,7 @@ void adc_togglable_scan_mode(adc_reg_def *const p_adcx, togglable_e toggle)
     }
 }
 
-void adc_togglable_regular_discont(adc_reg_def *const p_adcx, togglable_e toggle)
+void adc_togglable_regular_discont(adc_reg_def *const p_adcx, togglable_e const toggle)
 {
     switch (toggle)
     {
@@ -788,7 +790,7 @@ void adc_togglable_regular_discont(adc_reg_def *const p_adcx, togglable_e toggle
     }
 }
 
-void adc_togglable_injected_discont(adc_reg_def *const p_adcx, togglable_e toggle)
+void adc_togglable_injected_discont(adc_reg_def *const p_adcx, togglable_e const toggle)
 {
     switch (toggle)
     {
@@ -801,7 +803,8 @@ void adc_togglable_injected_discont(adc_reg_def *const p_adcx, togglable_e toggl
     }
 }
 
-void adc_set_channel_sampling_time(adc_reg_def *const p_adcx, adc_channels_e channel, adc_sampling_time_e sampling_time)
+void adc_set_channel_sampling_time(adc_reg_def *const p_adcx, adc_channels_e const channel,
+                                   adc_sampling_time_e const sampling_time)
 {
     assert_sampling_time_param(sampling_time);
 
@@ -814,8 +817,8 @@ void adc_set_channel_sampling_time(adc_reg_def *const p_adcx, adc_channels_e cha
     p_adcx->SMPR[sampling_time_reg_num] |= sampling_time << channel_num_in_reg;
 }
 
-void adc_set_regular_conversion_trig(adc_reg_def *const p_adcx, adc_external_trigger_e trigger,
-                                     adc_regular_conversion_ev_trigger_e event_trigger)
+void adc_set_regular_conversion_trig(adc_reg_def *const p_adcx, adc_external_trigger_e const trigger,
+                                     adc_regular_conversion_ev_trigger_e const event_trigger)
 {
     assert_trigger_param(trigger);
     assert_regular_ev_trig_param(event_trigger);
@@ -827,8 +830,8 @@ void adc_set_regular_conversion_trig(adc_reg_def *const p_adcx, adc_external_tri
     p_adcx->CR2 |= event_trigger << ADC_CR2_EXTSEL_POS;
 }
 
-void adc_set_injected_conversion_trig(adc_reg_def *const p_adcx, adc_external_trigger_e trigger,
-                                      adc_injected_conversion_ev_trigger_e event_trigger)
+void adc_set_injected_conversion_trig(adc_reg_def *const p_adcx, adc_external_trigger_e const trigger,
+                                      adc_injected_conversion_ev_trigger_e const event_trigger)
 {
     assert_trigger_param(trigger);
     assert_injected_ev_trig_param(event_trigger);
@@ -840,7 +843,7 @@ void adc_set_injected_conversion_trig(adc_reg_def *const p_adcx, adc_external_tr
     p_adcx->CR2 |= event_trigger << ADC_CR2_JEXTSEL_POS;
 }
 
-void adc_set_resolution(adc_reg_def *const p_adcx, adc_resolution_e resolution)
+void adc_set_resolution(adc_reg_def *const p_adcx, adc_resolution_e const resolution)
 {
     assert_resolution_param(resolution);
 
@@ -848,27 +851,33 @@ void adc_set_resolution(adc_reg_def *const p_adcx, adc_resolution_e resolution)
     p_adcx->CR1 |= resolution << ADC_CR1_RES_POS;
 }
 
+void adc_set_end_of_conversion(adc_reg_def *const p_adcx, adc_end_of_conversion_sel_e const eoc_sel)
+{
+    assert_eoc_sel_param(eoc_sel);
+    p_adcx->CR2 &= ~ADC_CR2_EOCS;
+    p_adcx->CR2 |= eoc_sel << ADC_CR2_EOCS_POS;
+}
 //======================================================================================//}
 //                  Private Function Implementation
 //======================================================================================//{
 
-static inline void assert_clk_pre_param(adc_clk_prescaler_e clk_prescaler)
+static inline void assert_clk_pre_param(adc_clk_prescaler_e const clk_prescaler)
 {
     ASSERT((ADC_CLK_PRE_DIV2 == clk_prescaler) || (ADC_CLK_PRE_DIV4 == clk_prescaler)
            || (ADC_CLK_PRE_DIV6 == clk_prescaler) || (ADC_CLK_PRE_DIV8 == clk_prescaler));
 }
 
-static inline void assert_channel_num_param(adc_channels_e channel_num)
+static inline void assert_channel_num_param(adc_channels_e const channel_num)
 {
     ASSERT((ADC_IN0 <= channel_num) || (ADC_IN18 >= channel_num));
 }
 
-static inline void assert_seq_num_param(adc_seq_nums_e seq_num)
+static inline void assert_seq_num_param(adc_seq_nums_e const seq_num)
 {
     ASSERT((ADC_SEQ_NUM_1 <= seq_num) || (ADC_SEQ_NUM_16 >= seq_num));
 }
 
-static inline void assert_sampling_time_param(adc_sampling_time_e sampling_time)
+static inline void assert_sampling_time_param(adc_sampling_time_e const sampling_time)
 {
     ASSERT((ADC_SAMPLING_TIME_3_CYCLES == sampling_time) || (ADC_SAMPLING_TIME_15_CYCLES == sampling_time)
            || (ADC_SAMPLING_TIME_28_CYCLES == sampling_time) || (ADC_SAMPLING_TIME_56_CYCLES == sampling_time)
@@ -876,7 +885,7 @@ static inline void assert_sampling_time_param(adc_sampling_time_e sampling_time)
            || (ADC_SAMPLING_TIME_144_CYCLES == sampling_time) || (ADC_SAMPLING_TIME_480_CYCLES == sampling_time));
 }
 
-static inline void assert_resolution_param(adc_resolution_e resolution)
+static inline void assert_resolution_param(adc_resolution_e const resolution)
 {
     ASSERT((ADC_RESOLUTION_12_BIT == resolution) || (ADC_RESOLUTION_10_BIT == resolution)
            || (ADC_RESOLUTION_8_BIT == resolution) || (ADC_RESOLUTION_6_BIT == resolution)
@@ -884,13 +893,13 @@ static inline void assert_resolution_param(adc_resolution_e resolution)
     );
 }
 
-static inline void assert_trigger_param(adc_external_trigger_e trigger)
+static inline void assert_trigger_param(adc_external_trigger_e const trigger)
 {
     ASSERT((ADC_EXTERNAL_TRIGGER_DISABLED == trigger) || (ADC_EXTERNAL_TRIGGER_RISING == trigger)
            || (ADC_EXTERNAL_TRIGGER_FALLING == trigger) || (ADC_EXTERNAL_TRIGGER_RISING_FALLING == trigger));
 }
 
-static inline void assert_regular_ev_trig_param(adc_regular_conversion_ev_trigger_e event_trigger)
+static inline void assert_regular_ev_trig_param(adc_regular_conversion_ev_trigger_e const event_trigger)
 {
     ASSERT(
         (ADC_REGULAR_EV_TRIG_TIMER1_CC1_EV == event_trigger) || (ADC_REGULAR_EV_TRIG_TIMER1_CC2_EV == event_trigger)
@@ -906,7 +915,7 @@ static inline void assert_regular_ev_trig_param(adc_regular_conversion_ev_trigge
     );
 }
 
-static inline void assert_injected_ev_trig_param(adc_injected_conversion_ev_trigger_e injected_trigger)
+static inline void assert_injected_ev_trig_param(adc_injected_conversion_ev_trigger_e const injected_trigger)
 {
     ASSERT((ADC_INJECTED_EV_TRIG_TIMER1_CC4_EV == injected_trigger)
            || (ADC_INJECTED_EV_TRIG_TIMER1_TRGO_EV == injected_trigger)
@@ -924,6 +933,11 @@ static inline void assert_injected_ev_trig_param(adc_injected_conversion_ev_trig
            || (ADC_INJECTED_EV_TRIG_TIMER8_CC3_EV == injected_trigger)
            || (ADC_INJECTED_EV_TRIG_TIMER8_CC4_EV == injected_trigger)
            || (ADC_INJECTED_EV_TRIG_EXTI_LINE_NUM_15 == injected_trigger));
+}
+
+static inline void assert_eoc_sel_param(adc_end_of_conversion_sel_e eoc_sel)
+{
+    ASSERT((ADC_EOC_SEL_SEQUENCE == eoc_sel) || (ADC_EOC_SEL_EACH == eoc_sel));
 }
 
 static inline adc_seq_regs_e adc_get_seq_reg_num(adc_seq_nums_e const seq_num)
@@ -964,7 +978,7 @@ static inline adc_sampling_time_regs_e adc_get_sampling_time_reg_num(adc_channel
     return sampling_time_reg_num;
 }
 
-static inline void adc_configure_regular_group(adc_reg_def *const p_adcx, adc_regular_config regular_conf)
+static inline void adc_configure_regular_group(adc_reg_def *const p_adcx, adc_regular_config const regular_conf)
 {
     if (regular_conf.regular_channel_length != 0)
     {
@@ -976,7 +990,7 @@ static inline void adc_configure_regular_group(adc_reg_def *const p_adcx, adc_re
     adc_set_regular_conversion_trig(p_adcx, regular_conf.regular_external_trig_en, regular_conf.regular_external_ev);
 }
 
-static inline void adc_configure_injected_group(adc_reg_def *const p_adcx, adc_injected_config injected_conf)
+static inline void adc_configure_injected_group(adc_reg_def *const p_adcx, adc_injected_config const injected_conf)
 {
     if (injected_conf.injected_channel_length != 0)
     {
@@ -985,10 +999,11 @@ static inline void adc_configure_injected_group(adc_reg_def *const p_adcx, adc_i
 
     adc_togglable_injected_discont(p_adcx, injected_conf.injected_discont);
 
-    adc_set_injected_conversion_trig(p_adcx, injected_conf.injected_external_trig_en, injected_conf.injected_external_en);
+    adc_set_injected_conversion_trig(p_adcx, injected_conf.injected_external_trig_en,
+                                     injected_conf.injected_external_en);
 }
 
-static inline uint32_t get_conversion(adc_reg_def *const p_adcx, adc_groups_e group)
+static inline uint32_t get_conversion(adc_reg_def *const p_adcx, adc_groups_e const group)
 {
     p_adcx->SR &= ~ADC_SR_OVR;
 
