@@ -29,6 +29,7 @@ to this list and instead just refer to other parts of the file. This list is pri
 //  Overview: Enable or disable interrupts for (object).
 //  Overview: Initialize the specified (object) according to settings in (object).
 //  Overview: Initialize the (object).
+//  Overview: Check if x.
 //  Overview: (action) the specified (object) according to settings in (object).
 //  Overview: (action) the specified (object)'s (object).
 //  Overview: (action) with interrupts the (object).
