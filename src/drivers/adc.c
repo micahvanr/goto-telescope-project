@@ -21,7 +21,11 @@
 //} Initialization Handler Constants
 //=========================================//{
 
-// TODO: Add initialization check.
+typedef enum : uint8_t {
+    ADC1_INIT_NUM = 0,
+    ADC2_INIT_NUM = 1,
+    ADC3_INIT_NUM = 2,
+} adc_init_port_num_e;
 
 //} Misc. Constants
 //=========================================//{
@@ -569,6 +573,8 @@ typedef enum : uint32_t {
 //                  Global Variables
 //======================================================================================//{
 
+volatile uint8_t g_adc_init_status = 0;
+
 //======================================================================================//}
 //                  Private Function Prototypes
 //======================================================================================//{
@@ -588,11 +594,16 @@ static inline void assert_injected_seq_length_param(uint8_t length);
 static inline void assert_conversion_mode_param(adc_conversion_mode_e conversion_mode);
 static inline void assert_data_alignment_param(adc_data_alginment_e data_alignment);
 
+static inline void set_adc_init_status(adc_reg_def const *const p_adcx);
+static inline bool is_adc_init_status(adc_reg_def const *const p_adcx);
+
+static inline uint8_t map_adc_port_to_num(adc_reg_def const *const p_adcx);
 static inline adc_seq_regs_e adc_get_seq_reg_num(adc_seq_nums_e const seq_num);
 static inline adc_sampling_time_regs_e adc_get_sampling_time_reg_num(adc_channels_e const channel_num);
 static inline void adc_configure_regular_group(adc_reg_def *const p_adcx, adc_regular_config regular_conf);
 static inline void adc_configure_injected_group(adc_reg_def *const p_adcx, adc_injected_config injected_conf);
 static inline uint32_t get_conversion(adc_reg_def *const p_adcx, adc_groups_e group);
+
 //======================================================================================//}
 //                  Public Function Implementation
 //======================================================================================//{
@@ -612,6 +623,8 @@ static inline uint32_t get_conversion(adc_reg_def *const p_adcx, adc_groups_e gr
 //============================================================================//}
 void adc_init(adc_handle *const p_adc_handle)
 {
+    set_adc_init_status(p_adc_handle->p_adcx);
+
     rcc_adc_toggable_clock(p_adc_handle->p_adcx, ENABLE);
 
     adc_set_clock(p_adc_handle->adc_conf.clk_pre);
@@ -643,6 +656,7 @@ void adc_init(adc_handle *const p_adc_handle)
 void adc_start_regular_conversion(adc_reg_def *const p_adcx)
 {
     assert_adc_peri_param(p_adcx);
+    is_adc_init_status(p_adcx);
 
     p_adcx->CR2 |= ADC_CR2_SWSTART;
 }
@@ -650,6 +664,7 @@ void adc_start_regular_conversion(adc_reg_def *const p_adcx)
 void adc_start_injected_conversion(adc_reg_def *const p_adcx)
 {
     assert_adc_peri_param(p_adcx);
+    is_adc_init_status(p_adcx);
 
     p_adcx->CR2 |= ADC_CR2_JSWSTART;
 }
@@ -657,6 +672,7 @@ void adc_start_injected_conversion(adc_reg_def *const p_adcx)
 uint32_t adc_get_regular_conversion(adc_reg_def *const p_adcx)
 {
     assert_adc_peri_param(p_adcx);
+    is_adc_init_status(p_adcx);
 
     return get_conversion(p_adcx, ADC_GROUP_REGULAR);
 }
@@ -664,6 +680,7 @@ uint32_t adc_get_regular_conversion(adc_reg_def *const p_adcx)
 uint32_t adc_get_injected_1_conversion(adc_reg_def *const p_adcx)
 {
     assert_adc_peri_param(p_adcx);
+    is_adc_init_status(p_adcx);
 
     return get_conversion(p_adcx, ADC_GROUP_INJECTED_1);
 }
@@ -671,6 +688,7 @@ uint32_t adc_get_injected_1_conversion(adc_reg_def *const p_adcx)
 uint32_t adc_get_injected_2_conversion(adc_reg_def *const p_adcx)
 {
     assert_adc_peri_param(p_adcx);
+    is_adc_init_status(p_adcx);
 
     return get_conversion(p_adcx, ADC_GROUP_INJECTED_2);
 }
@@ -678,6 +696,7 @@ uint32_t adc_get_injected_2_conversion(adc_reg_def *const p_adcx)
 uint32_t adc_get_injected_3_conversion(adc_reg_def *const p_adcx)
 {
     assert_adc_peri_param(p_adcx);
+    is_adc_init_status(p_adcx);
 
     return get_conversion(p_adcx, ADC_GROUP_INJECTED_3);
 }
@@ -685,6 +704,7 @@ uint32_t adc_get_injected_3_conversion(adc_reg_def *const p_adcx)
 uint32_t adc_get_injected_4_conversion(adc_reg_def *const p_adcx)
 {
     assert_adc_peri_param(p_adcx);
+    is_adc_init_status(p_adcx);
 
     return get_conversion(p_adcx, ADC_GROUP_INJECTED_4);
 }
@@ -692,6 +712,7 @@ uint32_t adc_get_injected_4_conversion(adc_reg_def *const p_adcx)
 bool adc_is_ready_regular_conversion(adc_reg_def *const p_adcx)
 {
     assert_adc_peri_param(p_adcx);
+    is_adc_init_status(p_adcx);
 
     return (p_adcx->SR >> ADC_SR_EOC_POS) & ADC_SR_EOC_MASK;
 }
@@ -699,6 +720,7 @@ bool adc_is_ready_regular_conversion(adc_reg_def *const p_adcx)
 bool adc_is_ready_injected_conversion(adc_reg_def *const p_adcx)
 {
     assert_adc_peri_param(p_adcx);
+    is_adc_init_status(p_adcx);
 
     return (p_adcx->SR >> ADC_SR_JEOC_POS) & ADC_SR_JEOC_MASK;
 }
@@ -706,6 +728,7 @@ bool adc_is_ready_injected_conversion(adc_reg_def *const p_adcx)
 void adc_clear_overrun(adc_reg_def *const p_adcx)
 {
     assert_adc_peri_param(p_adcx);
+    is_adc_init_status(p_adcx);
 
     p_adcx->SR &= ~ADC_SR_OVR;
 }
@@ -713,6 +736,7 @@ void adc_clear_overrun(adc_reg_def *const p_adcx)
 void adc_on_off(adc_reg_def *const p_adcx, togglable_e const toggle)
 {
     assert_adc_peri_param(p_adcx);
+    is_adc_init_status(p_adcx);
 
     switch (toggle)
     {
@@ -738,6 +762,7 @@ void adc_set_regular_channel_seq(adc_reg_def *const p_adcx,
 {
     assert_adc_peri_param(p_adcx);
     assert_regular_seq_length_param(seq_length);
+    is_adc_init_status(p_adcx);
 
     adc_set_regular_seq_length(p_adcx, seq_length);
 
@@ -757,6 +782,7 @@ void adc_set_regular_seq_length(adc_reg_def *const p_adcx, uint8_t const length)
 {
     assert_adc_peri_param(p_adcx);
     assert_regular_seq_length_param(length);
+    is_adc_init_status(p_adcx);
 
     p_adcx->SQR[ADC_SEQ_REG_NUM_1] &= ~(ADC_SQR1_L_MASK << ADC_SQR1_L_POS);
     p_adcx->SQR[ADC_SEQ_REG_NUM_1] |= ((length - 1) << ADC_SQR1_L_POS);
@@ -768,6 +794,7 @@ void adc_set_injected_channel_seq(adc_reg_def *const p_adcx,
 {
     assert_adc_peri_param(p_adcx);
     assert_injected_seq_length_param(seq_length);
+    is_adc_init_status(p_adcx);
 
     adc_set_injected_seq_length(p_adcx, seq_length);
 
@@ -784,6 +811,7 @@ void adc_set_injected_seq_length(adc_reg_def *const p_adcx, uint8_t const length
 {
     assert_adc_peri_param(p_adcx);
     assert_injected_seq_length_param(length);
+    is_adc_init_status(p_adcx);
 
     p_adcx->JSQR &= ~(ADC_JSQR_JL_MASK << ADC_JSQR_JL_POS);
     p_adcx->JSQR |= ((length - 1) << ADC_JSQR_JL_POS);
@@ -793,6 +821,7 @@ void adc_set_conversion_mode(adc_reg_def *const p_adcx, adc_conversion_mode_e co
 {
     assert_adc_peri_param(p_adcx);
     assert_conversion_mode_param(conversion_mode);
+    is_adc_init_status(p_adcx);
 
     p_adcx->CR2 &= ~(ADC_CR2_CONT_MASK << ADC_CR2_CONT_POS);
     p_adcx->CR2 |= conversion_mode << ADC_CR2_CONT_POS;
@@ -802,6 +831,7 @@ void adc_set_data_alignment(adc_reg_def *const p_adcx, adc_data_alginment_e cons
 {
     assert_adc_peri_param(p_adcx);
     assert_data_alignment_param(data_alignment);
+    is_adc_init_status(p_adcx);
 
     p_adcx->CR2 &= ~(ADC_CR2_ALIGN_MASK << ADC_CR2_ALIGN_POS);
     p_adcx->CR2 |= data_alignment << ADC_CR2_ALIGN_POS;
@@ -810,6 +840,7 @@ void adc_set_data_alignment(adc_reg_def *const p_adcx, adc_data_alginment_e cons
 void adc_togglable_scan_mode(adc_reg_def *const p_adcx, togglable_e const toggle)
 {
     assert_adc_peri_param(p_adcx);
+    is_adc_init_status(p_adcx);
 
     switch (toggle)
     {
@@ -825,6 +856,7 @@ void adc_togglable_scan_mode(adc_reg_def *const p_adcx, togglable_e const toggle
 void adc_togglable_regular_discont(adc_reg_def *const p_adcx, togglable_e const toggle)
 {
     assert_adc_peri_param(p_adcx);
+    is_adc_init_status(p_adcx);
 
     switch (toggle)
     {
@@ -840,6 +872,7 @@ void adc_togglable_regular_discont(adc_reg_def *const p_adcx, togglable_e const 
 void adc_togglable_injected_discont(adc_reg_def *const p_adcx, togglable_e const toggle)
 {
     assert_adc_peri_param(p_adcx);
+    is_adc_init_status(p_adcx);
 
     switch (toggle)
     {
@@ -858,6 +891,7 @@ void adc_set_channel_sampling_time(adc_reg_def *const p_adcx, adc_channels_e con
     assert_adc_peri_param(p_adcx);
     assert_channel_num_param(channel);
     assert_sampling_time_param(sampling_time);
+    is_adc_init_status(p_adcx);
 
     adc_sampling_time_regs_e const sampling_time_reg_num = adc_get_sampling_time_reg_num(channel);
 
@@ -874,6 +908,7 @@ void adc_set_regular_conversion_trig(adc_reg_def *const p_adcx, adc_external_tri
     assert_adc_peri_param(p_adcx);
     assert_trigger_param(trigger);
     assert_regular_ev_trig_param(event_trigger);
+    is_adc_init_status(p_adcx);
 
     p_adcx->CR2 &= ~(ADC_CR2_EXTEN_MASK << ADC_CR2_EXTEN_POS);
     p_adcx->CR2 |= trigger << ADC_CR2_EXTEN_POS;
@@ -888,6 +923,7 @@ void adc_set_injected_conversion_trig(adc_reg_def *const p_adcx, adc_external_tr
     assert_adc_peri_param(p_adcx);
     assert_trigger_param(trigger);
     assert_injected_ev_trig_param(event_trigger);
+    is_adc_init_status(p_adcx);
 
     p_adcx->CR2 &= ~(ADC_CR2_JEXTEN_MASK << ADC_CR2_JEXTEN_POS);
     p_adcx->CR2 |= trigger << ADC_CR2_JEXTEN_POS;
@@ -900,6 +936,7 @@ void adc_set_resolution(adc_reg_def *const p_adcx, adc_resolution_e const resolu
 {
     assert_adc_peri_param(p_adcx);
     assert_resolution_param(resolution);
+    is_adc_init_status(p_adcx);
 
     p_adcx->CR1 &= ~(ADC_CR1_RES_MASK << ADC_CR1_RES_POS);
     p_adcx->CR1 |= resolution << ADC_CR1_RES_POS;
@@ -909,6 +946,8 @@ void adc_set_end_of_conversion(adc_reg_def *const p_adcx, adc_end_of_conversion_
 {
     assert_adc_peri_param(p_adcx);
     assert_eoc_sel_param(eoc_sel);
+    is_adc_init_status(p_adcx);
+
     p_adcx->CR2 &= ~ADC_CR2_EOCS;
     p_adcx->CR2 |= eoc_sel << ADC_CR2_EOCS_POS;
 }
@@ -1020,6 +1059,32 @@ static inline void assert_data_alignment_param(adc_data_alginment_e const data_a
     ASSERT((ADC_DATA_ALIGNMENT_RIGHT == data_alignment) || (ADC_DATA_ALIGNMENT_LEFT == data_alignment));
 }
 
+static inline void set_adc_init_status(adc_reg_def const *const p_adcx)
+{
+    g_adc_init_status |= (1 << map_adc_port_to_num(p_adcx));
+}
+
+static inline bool is_adc_init_status(adc_reg_def const *const p_adcx)
+{
+    return (1 & (g_adc_init_status >> map_adc_port_to_num(p_adcx)));
+}
+
+static inline uint8_t map_adc_port_to_num(adc_reg_def const *const p_adcx)
+{
+    uint8_t mapped_num = 0;
+
+    if (ADC1 == p_adcx) {
+        mapped_num = ADC1_INIT_NUM;
+    }
+    else if (ADC2 == p_adcx) {
+        mapped_num = ADC2_INIT_NUM;
+    }
+    else if (ADC3 == p_adcx) {
+        mapped_num = ADC3_INIT_NUM;
+    }
+    return mapped_num;
+}
+
 static inline adc_seq_regs_e adc_get_seq_reg_num(adc_seq_nums_e const seq_num)
 {
     assert_seq_num_param(seq_num);
@@ -1060,6 +1125,8 @@ static inline adc_sampling_time_regs_e adc_get_sampling_time_reg_num(adc_channel
 
 static inline void adc_configure_regular_group(adc_reg_def *const p_adcx, adc_regular_config const regular_conf)
 {
+    is_adc_init_status(p_adcx);
+
     if (regular_conf.regular_channel_length != 0)
     {
         adc_set_regular_channel_seq(p_adcx, regular_conf.regular_channel_seq, regular_conf.regular_channel_length);
@@ -1072,6 +1139,8 @@ static inline void adc_configure_regular_group(adc_reg_def *const p_adcx, adc_re
 
 static inline void adc_configure_injected_group(adc_reg_def *const p_adcx, adc_injected_config const injected_conf)
 {
+    is_adc_init_status(p_adcx);
+
     if (injected_conf.injected_channel_length != 0)
     {
         adc_set_injected_channel_seq(p_adcx, injected_conf.injected_channel_seq, injected_conf.injected_channel_length);
