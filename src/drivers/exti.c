@@ -634,7 +634,7 @@ void exti_trigger_software_it_event(exti_lines_e line_num)
 
 //============================================================================//{
 //  Function: exti_is_pending
-//  Overview: Get the specified EXTI line's pending trigger status.
+//  Overview: Check if the specified EXTI line's pending trigger status.
 //  Parameters:
 //      line_num:
 //          EXTI_LINE_NUM_x (0-22)

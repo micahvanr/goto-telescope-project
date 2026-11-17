@@ -1351,15 +1351,14 @@ void rtc_alarm_set_am_pm(rtc_alarm_sel_e const alarm_sel, uint8_t const am_pm)
 
 //============================================================================//{
 //  Function: rtc_alarm_is_triggered
-//  Overview: Get the specified alarm's status.
+//  Overview: Check if specified alarm is triggered.
 //  Parameters:
 //      alarm_sel:
 //          RTC_ALARM_A_SEL
 //          RTC_ALARM_B_SEL
 //  Return:
-//      rtc_alarm_status_e:
-//          RTC_ALARM_STATUS_TRIGGERED
-//          RTC_ALARM_STATUS_MATCH
+//      true
+//      false
 //  Note: None
 //============================================================================//}
 bool rtc_alarm_is_triggered(rtc_alarm_sel_e const alarm_sel)
