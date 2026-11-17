@@ -995,27 +995,27 @@ static inline void assert_injected_ev_trig_param(adc_injected_conversion_ev_trig
            || (ADC_INJECTED_EV_TRIG_EXTI_LINE_NUM_15 == injected_trigger));
 }
 
-static inline void assert_eoc_sel_param(adc_end_of_conversion_sel_e eoc_sel)
+static inline void assert_eoc_sel_param(adc_end_of_conversion_sel_e const eoc_sel)
 {
     ASSERT((ADC_EOC_SEL_SEQUENCE == eoc_sel) || (ADC_EOC_SEL_EACH == eoc_sel));
 }
 
-static inline void assert_regular_seq_length_param(uint8_t length)
+static inline void assert_regular_seq_length_param(uint8_t const length)
 {
     ASSERT(ADC_MAX_REGULAR_SEQ_LENGTH >= length);
 }
 
-static inline void assert_injected_seq_length_param(uint8_t length)
+static inline void assert_injected_seq_length_param(uint8_t const length)
 {
     ASSERT(ADC_MAX_INJECTED_SEQ_LENGTH >= length);
 }
 
-static inline void assert_conversion_mode_param(adc_conversion_mode_e conversion_mode)
+static inline void assert_conversion_mode_param(adc_conversion_mode_e const conversion_mode)
 {
     ASSERT((ADC_CONVERSION_MODE_SINGLE == conversion_mode) || (ADC_CONVERSION_MODE_CONTINUOUS == conversion_mode));
 }
 
-static inline void assert_data_alignment_param(adc_data_alginment_e data_alignment)
+static inline void assert_data_alignment_param(adc_data_alginment_e const data_alignment)
 {
     ASSERT((ADC_DATA_ALIGNMENT_RIGHT == data_alignment) || (ADC_DATA_ALIGNMENT_LEFT == data_alignment));
 }
