@@ -232,6 +232,7 @@ typedef struct {
 //                  Public Function Prototypes
 //======================================================================================//{
 
+// TODO: Add IT versions.
 void adc_init(adc_handle *const p_adc_handle);
 
 void adc_start_regular_conversion(adc_reg_def *const p_adcx);
