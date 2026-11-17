@@ -8,6 +8,7 @@ be avoided but the ones listed in this table are okay to use.
 | addr | address |
 | af | alternate function |
 | alt | alternate |
+| cnt | count |
 | comm | communication |
 | config | configure |
 | curr | current |
@@ -18,8 +19,8 @@ be avoided but the ones listed in this table are okay to use.
 | en | enable |
 | err | error |
 | ev | event |
-| exti | external interrupt/event controller |
 | ext | external |
+| exti | external interrupt/event controller |
 | fn | function |
 | freq | frequency |
 | ft | falling trigger |
