@@ -65,6 +65,18 @@ typedef enum : uint32_t {
 } adc_data_alginment_e;
 
 typedef enum : uint32_t {
+    ADC_DISCONT_CHANNEL_COUNT_1 = 0b000,
+    ADC_DISCONT_CHANNEL_COUNT_2 = 0b001,
+    ADC_DISCONT_CHANNEL_COUNT_3 = 0b010,
+    ADC_DISCONT_CHANNEL_COUNT_4 = 0b011,
+    ADC_DISCONT_CHANNEL_COUNT_5 = 0b100,
+    ADC_DISCONT_CHANNEL_COUNT_6 = 0b101,
+    ADC_DISCONT_CHANNEL_COUNT_7 = 0b110,
+    ADC_DISCONT_CHANNEL_COUNT_8 = 0b111,
+    ADC_DISCONT_CHANNEL_COUNT_DIS,
+} adc_discont_mode_channel_count_e;
+
+typedef enum : uint32_t {
     ADC_CONVERSION_MODE_SINGLE     = 0b0,
     ADC_CONVERSION_MODE_CONTINUOUS = 0b1,
 } adc_conversion_mode_e;
@@ -199,7 +211,7 @@ typedef struct {
 typedef struct {
     adc_channels_e regular_channel_seq[ADC_MAX_REGULAR_SEQ_LENGTH]; // Default: NA
     uint8_t regular_channel_length;                                 // Default: 0
-    togglable_e regular_discont;                                    // Default: DISABLE
+    adc_discont_mode_channel_count_e regular_discont;               // Default: ADC_DISCONT_CHANNEL_COUNT_1
     adc_external_trigger_e regular_external_trig_en;                // Default: ADC_EXTERNAL_TRIGGER_DISABLED
     adc_regular_conversion_ev_trigger_e regular_external_ev;        // Default: ADC_REGULAR_EV_TRIG_TIMER1_CC1_EV
 } adc_regular_config;
@@ -207,7 +219,7 @@ typedef struct {
 typedef struct {
     adc_channels_e injected_channel_seq[ADC_MAX_INJECTED_SEQ_LENGTH]; // Default: NA
     uint8_t injected_channel_length;                                  // Default: 0
-    togglable_e injected_discont;                                     // Default: DISABLE
+    adc_discont_mode_channel_count_e injected_discont;                // Default: ADC_DISCONT_CHANNEL_COUNT_1
     adc_external_trigger_e injected_external_trig_en;                 // Default: ADC_EXTERNAL_TRIGGER_DISABLED
     adc_injected_conversion_ev_trigger_e injected_external_en;        // Default: ADC_INJECTED_EV_TRIG_TIMER1_CC4_EV
 } adc_injected_config;
@@ -247,7 +259,7 @@ bool adc_is_ready_injected_conversion(adc_reg_def *const p_adcx);
 void adc_clear_overrun(adc_reg_def *const p_adcx);
 
 void adc_on_off(adc_reg_def *const p_adcx, togglable_e toggle);
-void adc_set_clock(adc_clk_prescaler_e clk_prescaler);
+void adc_set_clock_prescaler(adc_clk_prescaler_e const clk_prescaler);
 void adc_set_regular_channel_seq(adc_reg_def *const p_adcx,
                                  adc_channels_e const channel_seq[ADC_MAX_REGULAR_SEQ_LENGTH],
                                  uint8_t const seq_length);
@@ -264,8 +276,8 @@ void adc_set_data_alignment(adc_reg_def *const p_adcx, adc_data_alginment_e data
 
 void adc_togglable_scan_mode(adc_reg_def *const p_adcx, togglable_e toggle);
 
-void adc_togglable_regular_discont(adc_reg_def *const p_adcx, togglable_e toggle);
-void adc_togglable_injected_discont(adc_reg_def *const p_adcx, togglable_e toggle);
+void adc_set_regular_discont(adc_reg_def *const p_adcx, adc_discont_mode_channel_count_e discont_channel_cnt);
+void adc_set_injected_discont(adc_reg_def *const p_adcx, adc_discont_mode_channel_count_e discont_channel_cnt);
 
 void adc_set_channel_sampling_time(adc_reg_def *const p_adcx, adc_channels_e channel,
                                    adc_sampling_time_e sampling_time);

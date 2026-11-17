@@ -593,6 +593,7 @@ static inline void assert_regular_seq_length_param(uint8_t length);
 static inline void assert_injected_seq_length_param(uint8_t length);
 static inline void assert_conversion_mode_param(adc_conversion_mode_e conversion_mode);
 static inline void assert_data_alignment_param(adc_data_alginment_e data_alignment);
+static inline void assert_discont_channel_cnt_param(adc_discont_mode_channel_count_e dicont_channel_cnt);
 
 static inline void set_adc_init_status(adc_reg_def const *const p_adcx);
 static inline bool is_adc_init_status(adc_reg_def const *const p_adcx);
@@ -611,14 +612,12 @@ static inline uint32_t get_conversion(adc_reg_def *const p_adcx, adc_groups_e gr
 // TODO: Add function comment blocks.
 
 //============================================================================//{
-//  Function: foo
-//  Overview: Brief description of function
+//  Function: adc_init
+//  Overview: Initialize the specified ADC peripheral according to settings in p_adc_handle.
 //  Parameters:
-//      var name: brief overview
-//          OPTIONS_x (x-x)
+//      p_(object)_handle: Structure with the corresponding settings to configure the ADC.
 //  Return:
-//      var type: brief overview
-//          OPTIONS_x (x-x)
+//      None
 //  Note: None
 //============================================================================//}
 void adc_init(adc_handle *const p_adc_handle)
@@ -627,7 +626,7 @@ void adc_init(adc_handle *const p_adc_handle)
 
     rcc_adc_toggable_clock(p_adc_handle->p_adcx, ENABLE);
 
-    adc_set_clock(p_adc_handle->adc_conf.clk_pre);
+    adc_set_clock_prescaler(p_adc_handle->adc_conf.clk_pre);
 
     adc_on_off(p_adc_handle->p_adcx, ENABLE);
 
@@ -653,6 +652,16 @@ void adc_init(adc_handle *const p_adc_handle)
     adc_configure_injected_group(p_adc_handle->p_adcx, p_adc_handle->injected_config);
 }
 
+//============================================================================//{
+//  Function: adc_start_regular_conversion
+//  Overview: Start regular group conversion for specified ADC peripheral.
+//  Parameters:
+//      p_adcx: ADC register structure macro.
+//          ADCx (1-3)
+//  Return:
+//      None
+//  Note: None
+//============================================================================//}
 void adc_start_regular_conversion(adc_reg_def *const p_adcx)
 {
     assert_adc_peri_param(p_adcx);
@@ -661,6 +670,16 @@ void adc_start_regular_conversion(adc_reg_def *const p_adcx)
     p_adcx->CR2 |= ADC_CR2_SWSTART;
 }
 
+//============================================================================//{
+//  Function: adc_start_injected_conversion
+//  Overview: Start injected group conversion for specified ADC peripheral.
+//  Parameters:
+//      p_adcx: ADC register structure macro.
+//          ADCx (1-3)
+//  Return:
+//      None
+//  Note: None
+//============================================================================//}
 void adc_start_injected_conversion(adc_reg_def *const p_adcx)
 {
     assert_adc_peri_param(p_adcx);
@@ -669,6 +688,16 @@ void adc_start_injected_conversion(adc_reg_def *const p_adcx)
     p_adcx->CR2 |= ADC_CR2_JSWSTART;
 }
 
+//============================================================================//{
+//  Function: adc_get_x_conversion
+//  Overview: Get x group conversion data for specified ADC peripheral.
+//  Parameters:
+//      p_adcx: ADC register structure macro.
+//          ADCx (1-3)
+//  Return:
+//      uint32_t: Data from specified ADC conversion register
+//  Note: None
+//============================================================================//}
 uint32_t adc_get_regular_conversion(adc_reg_def *const p_adcx)
 {
     assert_adc_peri_param(p_adcx);
@@ -709,6 +738,17 @@ uint32_t adc_get_injected_4_conversion(adc_reg_def *const p_adcx)
     return get_conversion(p_adcx, ADC_GROUP_INJECTED_4);
 }
 
+//============================================================================//{
+//  Function: adc_is_ready_regular_conversion
+//  Overview: Check if the specified ADC's regular group has finished a conversion.
+//  Parameters:
+//      p_adcx: ADC register structure macro.
+//          ADCx (1-3)
+//  Return:
+//      true
+//      false
+//  Note: None
+//============================================================================//}
 bool adc_is_ready_regular_conversion(adc_reg_def *const p_adcx)
 {
     assert_adc_peri_param(p_adcx);
@@ -717,6 +757,17 @@ bool adc_is_ready_regular_conversion(adc_reg_def *const p_adcx)
     return (p_adcx->SR >> ADC_SR_EOC_POS) & ADC_SR_EOC_MASK;
 }
 
+//============================================================================//{
+//  Function: adc_is_ready_injected_conversion
+//  Overview: Check if the specified ADC's injected group has finished a conversion.
+//  Parameters:
+//      p_adcx: ADC register structure macro.
+//          ADCx (1-3)
+//  Return:
+//      true
+//      false
+//  Note: None
+//============================================================================//}
 bool adc_is_ready_injected_conversion(adc_reg_def *const p_adcx)
 {
     assert_adc_peri_param(p_adcx);
@@ -725,6 +776,16 @@ bool adc_is_ready_injected_conversion(adc_reg_def *const p_adcx)
     return (p_adcx->SR >> ADC_SR_JEOC_POS) & ADC_SR_JEOC_MASK;
 }
 
+//============================================================================//{
+//  Function: adc_clear_overrun
+//  Overview: Clear the overrun status of the specified ADC peripheral.
+//  Parameters:
+//      p_adcx: ADC register structure macro.
+//          ADCx (1-3)
+//  Return:
+//      None
+//  Note: None
+//============================================================================//}
 void adc_clear_overrun(adc_reg_def *const p_adcx)
 {
     assert_adc_peri_param(p_adcx);
@@ -733,6 +794,19 @@ void adc_clear_overrun(adc_reg_def *const p_adcx)
     p_adcx->SR &= ~ADC_SR_OVR;
 }
 
+//============================================================================//{
+//  Function: adc_on_off
+//  Overview: Enable or disable the ADC peripheral.
+//  Parameters:
+//      p_adcx: ADC register structure macro.
+//          ADCx (1-3)
+//      toggle:
+//          ENABLE
+//          DISABLE
+//  Return:
+//      None
+//  Note: None
+//============================================================================//}
 void adc_on_off(adc_reg_def *const p_adcx, togglable_e const toggle)
 {
     assert_adc_peri_param(p_adcx);
@@ -749,7 +823,19 @@ void adc_on_off(adc_reg_def *const p_adcx, togglable_e const toggle)
     }
 }
 
-void adc_set_clock(adc_clk_prescaler_e const clk_prescaler)
+//============================================================================//{
+//  Function: adc_set_clock_prescaler
+//  Overview: Set clock prescaler of all the ADC peripherals.
+//  Parameters:
+//      clk_prescaler:
+//          ADC_CLK_PRE_DIV2
+//          ADC_CLK_PRE_DIV4
+//          ADC_CLK_PRE_DIV6
+//          ADC_CLK_PRE_DIV8
+//  Return:
+//  Note: None
+//============================================================================//}
+void adc_set_clock_prescaler(adc_clk_prescaler_e const clk_prescaler)
 {
     assert_clk_pre_param(clk_prescaler);
 
@@ -757,6 +843,20 @@ void adc_set_clock(adc_clk_prescaler_e const clk_prescaler)
     ADC_COMMON->CCR |= clk_prescaler << ADC_CCR_ADCPRE_POS;
 }
 
+//============================================================================//{
+//  Function: adc_set_regular_channel_seq
+//  Overview: Set the regular channel sequence for the specified ADC peripheral.
+//  Parameters:
+//      p_adcx: ADC register structure macro.
+//          ADCx (1-3)
+//      channel_seq: Array where each index is the ADC channel to be converted.
+//      The index number corresponds to its sequence number.
+//          ADC_INx (0-18)
+//      seq_length: Length of sequence (how many channels in the sequence).
+//  Return:
+//      None
+//  Note: None
+//============================================================================//}
 void adc_set_regular_channel_seq(adc_reg_def *const p_adcx,
                                  adc_channels_e const channel_seq[ADC_MAX_REGULAR_SEQ_LENGTH], uint8_t const seq_length)
 {
@@ -778,6 +878,17 @@ void adc_set_regular_channel_seq(adc_reg_def *const p_adcx,
     }
 }
 
+//============================================================================//{
+//  Function: adc_set_regular_seq_length
+//  Overview: Set the sequence length for the regular group for the specified ADC peripheral.
+//  Parameters:
+//      p_adcx: ADC register structure macro.
+//          ADCx (1-3)
+//      length:
+//  Return:
+//      None
+//  Note: None
+//============================================================================//}
 void adc_set_regular_seq_length(adc_reg_def *const p_adcx, uint8_t const length)
 {
     assert_adc_peri_param(p_adcx);
@@ -788,6 +899,20 @@ void adc_set_regular_seq_length(adc_reg_def *const p_adcx, uint8_t const length)
     p_adcx->SQR[ADC_SEQ_REG_NUM_1] |= ((length - 1) << ADC_SQR1_L_POS);
 }
 
+//============================================================================//{
+//  Function: adc_set_injected_channel_seq
+//  Overview: Set the injected channel sequence for the specified ADC peripheral.
+//  Parameters:
+//      p_adcx: ADC register structure macro.
+//          ADCx (1-3)
+//      channel_seq: Array where each index is the ADC channel to be converted.
+//      The index number corresponds to its sequence number.
+//          ADC_INx (0-18)
+//      seq_length: Length of sequence (how many channels in the sequence).
+//  Return:
+//      None
+//  Note: None
+//============================================================================//}
 void adc_set_injected_channel_seq(adc_reg_def *const p_adcx,
                                   adc_channels_e const channel_seq[ADC_MAX_INJECTED_SEQ_LENGTH],
                                   uint8_t const seq_length)
@@ -807,6 +932,17 @@ void adc_set_injected_channel_seq(adc_reg_def *const p_adcx,
     }
 }
 
+//============================================================================//{
+//  Function: adc_set_injected_seq_length
+//  Overview: Set the sequence length for the injected group for the specified ADC peripheral.
+//  Parameters:
+//      p_adcx: ADC register structure macro.
+//          ADCx (1-3)
+//      length:
+//  Return:
+//      None
+//  Note: None
+//============================================================================//}
 void adc_set_injected_seq_length(adc_reg_def *const p_adcx, uint8_t const length)
 {
     assert_adc_peri_param(p_adcx);
@@ -817,6 +953,20 @@ void adc_set_injected_seq_length(adc_reg_def *const p_adcx, uint8_t const length
     p_adcx->JSQR |= ((length - 1) << ADC_JSQR_JL_POS);
 }
 
+//============================================================================//{
+//  Function: adc_set_conversion_mode
+//  Overview: Set the conversion mode for the specified ADC peripheral.
+//  Parameters:
+//      p_adcx: ADC register structure macro.
+//          ADCx (1-3)
+//      conversion_mode: Whether the ADC will stop after a single conversion or
+//      continuously convert.
+//          ADC_CONVERSION_MODE_SINGLE
+//          ADC_CONVERSION_MODE_CONTINUOUS
+//  Return:
+//      None
+//  Note: None
+//============================================================================//}
 void adc_set_conversion_mode(adc_reg_def *const p_adcx, adc_conversion_mode_e const conversion_mode)
 {
     assert_adc_peri_param(p_adcx);
@@ -827,6 +977,20 @@ void adc_set_conversion_mode(adc_reg_def *const p_adcx, adc_conversion_mode_e co
     p_adcx->CR2 |= conversion_mode << ADC_CR2_CONT_POS;
 }
 
+//============================================================================//{
+//  Function: adc_set_data_alignment
+//  Overview: Set the data alignment for the specified ADC peripheral.
+//  Parameters:
+//      p_adcx: ADC register structure macro.
+//          ADCx (1-3)
+//      data_alignment: How data is aligned in the register.
+//          ADC_DATA_ALIGNMENT_RIGHT
+//          ADC_DATA_ALIGNMENT_LEFT
+//  Return:
+//      var type: brief overview
+//          OPTIONS_x (x-x)
+//  Note: None
+//============================================================================//}
 void adc_set_data_alignment(adc_reg_def *const p_adcx, adc_data_alginment_e const data_alignment)
 {
     assert_adc_peri_param(p_adcx);
@@ -837,6 +1001,22 @@ void adc_set_data_alignment(adc_reg_def *const p_adcx, adc_data_alginment_e cons
     p_adcx->CR2 |= data_alignment << ADC_CR2_ALIGN_POS;
 }
 
+//============================================================================//{
+//  Function: adc_togglable_scan_mode
+//  Overview: Enable or disable scan mode for specified peripheral.
+//  Parameters:
+//      p_adcx: ADC register structure macro.
+//          ADCx (1-3)
+//      toggle:
+//          ENABLE
+//          DISABLE
+//  Return:
+//      var type: brief overview
+//          OPTIONS_x (x-x)
+//  Note: Scan mode enabled will cause the ADC to scan through the regular or injected
+//      group. After one conversion, it will move to the next channel in the sequence
+//      and convert that one.
+//============================================================================//}
 void adc_togglable_scan_mode(adc_reg_def *const p_adcx, togglable_e const toggle)
 {
     assert_adc_peri_param(p_adcx);
@@ -853,38 +1033,97 @@ void adc_togglable_scan_mode(adc_reg_def *const p_adcx, togglable_e const toggle
     }
 }
 
-void adc_togglable_regular_discont(adc_reg_def *const p_adcx, togglable_e const toggle)
+//============================================================================//{
+//  Function: adc_set_regular_discont
+//  Overview: Set the discontinuous mode for the regular group for specified ADC peripheral.
+//  Parameters:
+//      p_adcx: ADC register structure macro.
+//          ADCx (1-3)
+//      discont_channel_cnt:
+//          ADC_DISCONT_CHANNEL_COUNT_x (1-8)
+//  Return:
+//      None
+//  Note: Discontinuous mode enabled makes it to where the end of conversion (EOC) flag is set at the end
+//      of n conversions. Grouping conversions into n size groups.
+//      n = discont_channel_cnt
+//============================================================================//}
+void adc_set_regular_discont(adc_reg_def *const p_adcx, adc_discont_mode_channel_count_e discont_channel_cnt)
 {
     assert_adc_peri_param(p_adcx);
     is_adc_init_status(p_adcx);
+    assert_discont_channel_cnt_param(discont_channel_cnt);
 
-    switch (toggle)
+    if (ADC_DISCONT_CHANNEL_COUNT_DIS == discont_channel_cnt)
     {
-        case ENABLE:
-            p_adcx->CR1 |= ADC_CR1_DISCEN;
-            break;
-        case DISABLE:
-            p_adcx->CR1 &= ~ADC_CR1_DISCEN;
-            break;
+        p_adcx->CR1 &= ~ADC_CR1_DISCEN;
+    }
+    else
+    {
+        p_adcx->CR1 &= ~ADC_CR1_DISCEN;
+        p_adcx->CR1 |= ADC_CR1_DISCEN;
+
+        p_adcx->CR1 &= ADC_CR1_DISCNUM_MASK << ADC_CR1_DISCNUM_POS;
+        p_adcx->CR1 |= discont_channel_cnt << ADC_CR1_DISCNUM_POS;
     }
 }
 
-void adc_togglable_injected_discont(adc_reg_def *const p_adcx, togglable_e const toggle)
+//============================================================================//{
+//  Function: adc_set_injected_discont
+//  Overview: Set the discontinuous mode for the injected group for specified ADC peripheral.
+//  Parameters:
+//      p_adcx: ADC register structure macro.
+//          ADCx (1-3)
+//      discont_channel_cnt:
+//          ADC_DISCONT_CHANNEL_COUNT_x (1-8)
+//  Return:
+//      None
+//  Note: Discontinuous mode enabled makes it to where the end of conversion (EOC) flag is set at the end
+//      of n conversions. Grouping conversions into n size groups.
+//      n = discont_channel_cnt
+//============================================================================//}
+void adc_set_injected_discont(adc_reg_def *const p_adcx, adc_discont_mode_channel_count_e discont_channel_cnt)
 {
     assert_adc_peri_param(p_adcx);
     is_adc_init_status(p_adcx);
+    assert_discont_channel_cnt_param(discont_channel_cnt);
 
-    switch (toggle)
+    if (ADC_DISCONT_CHANNEL_COUNT_DIS == discont_channel_cnt)
     {
-        case ENABLE:
-            p_adcx->CR1 |= ADC_CR1_JDISCEN;
-            break;
-        case DISABLE:
-            p_adcx->CR1 &= ~ADC_CR1_JDISCEN;
-            break;
+        p_adcx->CR1 &= ~ADC_CR1_JDISCEN;
+    }
+    else
+    {
+        p_adcx->CR1 &= ~ADC_CR1_JDISCEN;
+        p_adcx->CR1 |= ADC_CR1_JDISCEN;
+
+        p_adcx->CR1 &= ADC_CR1_DISCNUM_MASK << ADC_CR1_DISCNUM_POS;
+        p_adcx->CR1 |= discont_channel_cnt << ADC_CR1_DISCNUM_POS;
     }
 }
 
+//============================================================================//{
+//  Function: adc_set_channel_sampling_time
+//  Overview: Set the specified channel's sampling time in the specified ADC peripheral.
+//  Parameters:
+//      p_adcx: ADC register structure macro.
+//          ADCx (1-3)
+//      channel: Channel to be set
+//          ADC_INx (0-18)
+//      sampling_time: Lower cycle = less time to get capacitor up to voltage but faster.
+//      Higher cycle vice versa
+//          ADC_SAMPLING_TIME_3_CYCLES
+//          ADC_SAMPLING_TIME_15_CYCLES
+//          ADC_SAMPLING_TIME_28_CYCLES
+//          ADC_SAMPLING_TIME_56_CYCLES
+//          ADC_SAMPLING_TIME_84_CYCLES
+//          ADC_SAMPLING_TIME_112_CYCLES
+//          ADC_SAMPLING_TIME_144_CYCLES
+//          ADC_SAMPLING_TIME_480_CYCLES
+//  Return:
+//      None
+//  Note: Sampling time should be set with trial and error. Ensure sampling time is high
+//      enough to get reliable conversion.
+//============================================================================//}
 void adc_set_channel_sampling_time(adc_reg_def *const p_adcx, adc_channels_e const channel,
                                    adc_sampling_time_e const sampling_time)
 {
@@ -902,6 +1141,38 @@ void adc_set_channel_sampling_time(adc_reg_def *const p_adcx, adc_channels_e con
     p_adcx->SMPR[sampling_time_reg_num] |= sampling_time << channel_num_in_reg;
 }
 
+//============================================================================//{
+//  Function: adc_set_regular_conversion_trig
+//  Overview: Set regular conversion external trigger for specified ADC peripheral.
+//  Parameters:
+//      p_adcx: ADC register structure macro.
+//          ADCx (1-3)
+//      trigger:
+//          ADC_EXTERNAL_TRIGGER_DISABLED
+//          ADC_EXTERNAL_TRIGGER_RISING
+//          ADC_EXTERNAL_TRIGGER_FALLING
+//          ADC_EXTERNAL_TRIGGER_RISING_FALLING
+//      event_trigger:
+//          ADC_REGULAR_EV_TRIG_TIMER1_CC1_EV
+//          ADC_REGULAR_EV_TRIG_TIMER1_CC2_EV
+//          ADC_REGULAR_EV_TRIG_TIMER1_CC3_EV
+//          ADC_REGULAR_EV_TRIG_TIMER2_CC2_EV
+//          ADC_REGULAR_EV_TRIG_TIMER2_CC3_EV
+//          ADC_REGULAR_EV_TRIG_TIMER2_CC4_EV
+//          ADC_REGULAR_EV_TRIG_TIMER2_TRGO_EV
+//          ADC_REGULAR_EV_TRIG_TIMER3_CC1_EV
+//          ADC_REGULAR_EV_TRIG_TIMER3_TRGO_EV
+//          ADC_REGULAR_EV_TRIG_TIMER4_CC4_EV
+//          ADC_REGULAR_EV_TRIG_TIMER5_CC1_EV
+//          ADC_REGULAR_EV_TRIG_TIMER5_CC2_EV
+//          ADC_REGULAR_EV_TRIG_TIMER5_CC3_EV
+//          ADC_REGULAR_EV_TRIG_TIMER8_CC1_EV
+//          ADC_REGULAR_EV_TRIG_TIMER8_TRGO_EV
+//          ADC_REGULAR_EV_TRIG_EXTI_LINE_NUM_11
+//  Return:
+//      None
+//  Note: None
+//============================================================================//}
 void adc_set_regular_conversion_trig(adc_reg_def *const p_adcx, adc_external_trigger_e const trigger,
                                      adc_regular_conversion_ev_trigger_e const event_trigger)
 {
@@ -917,6 +1188,38 @@ void adc_set_regular_conversion_trig(adc_reg_def *const p_adcx, adc_external_tri
     p_adcx->CR2 |= event_trigger << ADC_CR2_EXTSEL_POS;
 }
 
+//============================================================================//{
+//  Function: adc_set_injected_conversion_trig
+//  Overview: Set injected conversion external trigger for specified ADC peripheral.
+//  Parameters:
+//      p_adcx: ADC register structure macro.
+//          ADCx (1-3)
+//      trigger:
+//          ADC_EXTERNAL_TRIGGER_DISABLED
+//          ADC_EXTERNAL_TRIGGER_RISING
+//          ADC_EXTERNAL_TRIGGER_FALLING
+//          ADC_EXTERNAL_TRIGGER_RISING_FALLING
+//      event_trigger:
+//          ADC_INJECTED_EV_TRIG_TIMER1_CC4_EV
+//          ADC_INJECTED_EV_TRIG_TIMER1_TRGO_EV
+//          ADC_INJECTED_EV_TRIG_TIMER2_CC1_EV
+//          ADC_INJECTED_EV_TRIG_TIMER2_TRGO_EV
+//          ADC_INJECTED_EV_TRIG_TIMER3_CC2_EV
+//          ADC_INJECTED_EV_TRIG_TIMER3_CC4_EV
+//          ADC_INJECTED_EV_TRIG_TIMER4_CC1_EV
+//          ADC_INJECTED_EV_TRIG_TIMER4_CC2_EV
+//          ADC_INJECTED_EV_TRIG_TIMER4_CC3_EV
+//          ADC_INJECTED_EV_TRIG_TIMER4_TRGO_EV
+//          ADC_INJECTED_EV_TRIG_TIMER5_CC4_EV
+//          ADC_INJECTED_EV_TRIG_TIMER5_TRGO_EV
+//          ADC_INJECTED_EV_TRIG_TIMER8_CC2_EV
+//          ADC_INJECTED_EV_TRIG_TIMER8_CC3_EV
+//          ADC_INJECTED_EV_TRIG_TIMER8_CC4_EV
+//          ADC_INJECTED_EV_TRIG_EXTI_LINE_NUM_15
+//  Return:
+//      None
+//  Note: None
+//============================================================================//}
 void adc_set_injected_conversion_trig(adc_reg_def *const p_adcx, adc_external_trigger_e const trigger,
                                       adc_injected_conversion_ev_trigger_e const event_trigger)
 {
@@ -932,6 +1235,21 @@ void adc_set_injected_conversion_trig(adc_reg_def *const p_adcx, adc_external_tr
     p_adcx->CR2 |= event_trigger << ADC_CR2_JEXTSEL_POS;
 }
 
+//============================================================================//{
+//  Function: adc_set_resolution
+//  Overview: Set bit resolution for specified ADC peripheral.
+//  Parameters:
+//      p_adcx: ADC register structure macro.
+//          ADCx (1-3)
+//      resolution: Lower resolution = higher speed, higher resolution = lower speed
+//          ADC_RESOLUTION_12_BIT
+//          ADC_RESOLUTION_10_BIT
+//          ADC_RESOLUTION_8_BIT
+//          ADC_RESOLUTION_6_BIT
+//  Return:
+//      None
+//  Note: None
+//============================================================================//}
 void adc_set_resolution(adc_reg_def *const p_adcx, adc_resolution_e const resolution)
 {
     assert_adc_peri_param(p_adcx);
@@ -942,6 +1260,19 @@ void adc_set_resolution(adc_reg_def *const p_adcx, adc_resolution_e const resolu
     p_adcx->CR1 |= resolution << ADC_CR1_RES_POS;
 }
 
+//============================================================================//{
+//  Function: adc_set_end_of_conversion
+//  Overview: Set end of conversion trigger for specified ADC peripheral.
+//  Parameters:
+//      p_adcx: ADC register structure macro.
+//          ADCx (1-3)
+//      eoc_sel: Where the EOC flag is triggered.
+//          ADC_EOC_SEL_SEQUENCE: Flag is set at end of sequence.
+//          ADC_EOC_SEL_EACH: Flag is set at end of each conversion.
+//  Return:
+//      None
+//  Note: None
+//============================================================================//}
 void adc_set_end_of_conversion(adc_reg_def *const p_adcx, adc_end_of_conversion_sel_e const eoc_sel)
 {
     assert_adc_peri_param(p_adcx);
@@ -1059,6 +1390,16 @@ static inline void assert_data_alignment_param(adc_data_alginment_e const data_a
     ASSERT((ADC_DATA_ALIGNMENT_RIGHT == data_alignment) || (ADC_DATA_ALIGNMENT_LEFT == data_alignment));
 }
 
+static inline void assert_discont_channel_cnt_param(adc_discont_mode_channel_count_e discont_channel_cnt)
+{
+    ASSERT(
+        (ADC_DISCONT_CHANNEL_COUNT_1 == discont_channel_cnt) || (ADC_DISCONT_CHANNEL_COUNT_2 == discont_channel_cnt)
+        || (ADC_DISCONT_CHANNEL_COUNT_3 == discont_channel_cnt) || (ADC_DISCONT_CHANNEL_COUNT_4 == discont_channel_cnt)
+        || (ADC_DISCONT_CHANNEL_COUNT_5 == discont_channel_cnt) || (ADC_DISCONT_CHANNEL_COUNT_6 == discont_channel_cnt)
+        || (ADC_DISCONT_CHANNEL_COUNT_7 == discont_channel_cnt) || (ADC_DISCONT_CHANNEL_COUNT_8 == discont_channel_cnt)
+        || (ADC_DISCONT_CHANNEL_COUNT_DIS == discont_channel_cnt));
+}
+
 static inline void set_adc_init_status(adc_reg_def const *const p_adcx)
 {
     g_adc_init_status |= (1 << map_adc_port_to_num(p_adcx));
@@ -1073,13 +1414,16 @@ static inline uint8_t map_adc_port_to_num(adc_reg_def const *const p_adcx)
 {
     uint8_t mapped_num = 0;
 
-    if (ADC1 == p_adcx) {
+    if (ADC1 == p_adcx)
+    {
         mapped_num = ADC1_INIT_NUM;
     }
-    else if (ADC2 == p_adcx) {
+    else if (ADC2 == p_adcx)
+    {
         mapped_num = ADC2_INIT_NUM;
     }
-    else if (ADC3 == p_adcx) {
+    else if (ADC3 == p_adcx)
+    {
         mapped_num = ADC3_INIT_NUM;
     }
     return mapped_num;
@@ -1132,7 +1476,7 @@ static inline void adc_configure_regular_group(adc_reg_def *const p_adcx, adc_re
         adc_set_regular_channel_seq(p_adcx, regular_conf.regular_channel_seq, regular_conf.regular_channel_length);
     }
 
-    adc_togglable_regular_discont(p_adcx, regular_conf.regular_discont);
+    adc_set_regular_discont(p_adcx, regular_conf.regular_discont);
 
     adc_set_regular_conversion_trig(p_adcx, regular_conf.regular_external_trig_en, regular_conf.regular_external_ev);
 }
@@ -1146,7 +1490,7 @@ static inline void adc_configure_injected_group(adc_reg_def *const p_adcx, adc_i
         adc_set_injected_channel_seq(p_adcx, injected_conf.injected_channel_seq, injected_conf.injected_channel_length);
     }
 
-    adc_togglable_injected_discont(p_adcx, injected_conf.injected_discont);
+    adc_set_injected_discont(p_adcx, injected_conf.injected_discont);
 
     adc_set_injected_conversion_trig(p_adcx, injected_conf.injected_external_trig_en,
                                      injected_conf.injected_external_en);
