@@ -29,6 +29,9 @@ typedef enum : uint8_t {
     RTC_TEST_TIMESTAMP,
     RTC_TEST_WAKEUP,
 
+    // ADC test options
+    ADC_TEST_BASE,
+
     // Misc tests options
     MISC_TEST_ASSERT,
     MISC_TEST_GET_CLOCK,

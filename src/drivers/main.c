@@ -16,6 +16,7 @@
 #include "misc_test.h"
 #include "i2c_test.h"
 #include "i2c_test_arduino/i2c_com_config.h"
+#include "adc_test.h"
 // clang-format on
 
 #include "assert_handler.h"
@@ -31,7 +32,7 @@
 int main(void)
 {
     // NOTE: Change this variable to run the correct test.
-    test_type_e test = TIMER_TEST_FREQ;
+    test_type_e test = ADC_TEST_BASE;
 
     // NOTE: Change "I2C_TEST_MODE" constant to change I2C test mode further.
     uint8_t i2c_test_mode = I2C_TEST_MODE;
@@ -143,6 +144,11 @@ int main(void)
             break;
         case RTC_TEST_WAKEUP:
             test_rtc_wakeup();
+            break;
+
+        // ADC tests
+        case ADC_TEST_BASE:
+            test_adc();
             break;
 
         // Misc tests

@@ -16,6 +16,8 @@
 //                  Public Test Function Prototypes
 //======================================================================================//{
 
+void test_adc(void);
+
 #endif // ADC_TEST_H
 
 // *End of file*
