@@ -12,9 +12,9 @@
 //} Include Statements
 //=========================================//{
 
+#include "common.h"
 #include "stm32f4xx.h"
 #include <stdint.h>
-#include "common.h"
 
 //======================================================================================//}
 //                  Public Constants
@@ -166,7 +166,6 @@ typedef enum : uint32_t {
     ADC_CALLBACK_EV_OVERRUN,
 } adc_callback_ev_e;
 
-
 //} Interrupt Handler Constants
 //=========================================//{
 
@@ -252,7 +251,6 @@ typedef struct {
 //                  Public Function Prototypes
 //======================================================================================//{
 
-// TODO: Add IT versions.
 void adc_init(adc_handle *const p_adc_handle);
 
 void adc_start_regular_conversion(adc_reg_def *const p_adcx);

@@ -695,7 +695,7 @@ void adc_start_regular_conversion_it(adc_reg_def *const p_adcx)
 {
     assert_adc_peri_param(p_adcx);
     is_adc_init_status(p_adcx);
-    nvic_toggable_irq(ADC_IRQ_NUM_18, ENABLE); 
+    nvic_toggable_irq(ADC_IRQ_NUM_18, ENABLE);
 
     p_adcx->CR2 |= ADC_CR2_SWSTART;
     p_adcx->CR1 |= ADC_CR1_EOCIE;
@@ -705,7 +705,7 @@ void adc_start_injected_conversion_it(adc_reg_def *const p_adcx)
 {
     assert_adc_peri_param(p_adcx);
     is_adc_init_status(p_adcx);
-    nvic_toggable_irq(ADC_IRQ_NUM_18, ENABLE); 
+    nvic_toggable_irq(ADC_IRQ_NUM_18, ENABLE);
 
     p_adcx->CR2 |= ADC_CR2_JSWSTART;
     p_adcx->CR1 |= ADC_CR1_JEOCIE;
@@ -1306,12 +1306,22 @@ void adc_set_end_of_conversion(adc_reg_def *const p_adcx, adc_end_of_conversion_
     p_adcx->CR2 |= eoc_sel << ADC_CR2_EOCS_POS;
 }
 
+//============================================================================//{
+//  Function: adc_it_handler
+//  Overview: Handle the specified ADC's interrupts.
+//  Parameters:
+//      p_adcx: ADC register structure macro.
+//          ADCx (1-3)
+//  Return:
+//      None
+//  Note: This function should be called by the applications IT handler.
+//============================================================================//}
 void adc_it_handler(adc_reg_def *const p_adcx)
 {
     uint32_t const adc_specific_status_reg = ADC_COMMON->CSR;
 
-    uint32_t const overrun_flag = (1 << (ADC_COMMON_BASE_ADDR * map_adc_port_to_num(p_adcx))) << ADC_CSR_OVR1_POS;
-    bool const is_overrun_triggered   = adc_specific_status_reg & overrun_flag;
+    uint32_t const overrun_flag     = (1 << (ADC_COMMON_BASE_ADDR * map_adc_port_to_num(p_adcx))) << ADC_CSR_OVR1_POS;
+    bool const is_overrun_triggered = adc_specific_status_reg & overrun_flag;
     if (is_overrun_triggered)
     {
         adc_callback(p_adcx, ADC_CALLBACK_EV_OVERRUN);
@@ -1319,7 +1329,7 @@ void adc_it_handler(adc_reg_def *const p_adcx)
     }
 
     uint32_t const regular_eoc_flag = (1 << (ADC_COMMON_BASE_ADDR * map_adc_port_to_num(p_adcx))) << ADC_CSR_EOC1_POS;
-    bool const is_regular_eoc_triggered   = adc_specific_status_reg & regular_eoc_flag;
+    bool const is_regular_eoc_triggered = adc_specific_status_reg & regular_eoc_flag;
     if (is_regular_eoc_triggered)
     {
         adc_callback(p_adcx, ADC_CALLBACK_EV_REGULAR_EOC);
@@ -1327,7 +1337,7 @@ void adc_it_handler(adc_reg_def *const p_adcx)
     }
 
     uint32_t const injected_eoc_flag = (1 << (ADC_COMMON_BASE_ADDR * map_adc_port_to_num(p_adcx))) << ADC_CSR_JEOC1_POS;
-    bool const is_injected_eoc_triggered   = adc_specific_status_reg & injected_eoc_flag;
+    bool const is_injected_eoc_triggered = adc_specific_status_reg & injected_eoc_flag;
     if (is_injected_eoc_triggered)
     {
         adc_callback(p_adcx, ADC_CALLBACK_EV_INJECTED_EOC);

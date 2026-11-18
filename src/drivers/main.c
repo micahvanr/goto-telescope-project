@@ -32,7 +32,7 @@
 int main(void)
 {
     // NOTE: Change this variable to run the correct test.
-    test_type_e test = ADC_TEST_BASE;
+    test_type_e test = ADC_TEST_IT;
 
     // NOTE: Change "I2C_TEST_MODE" constant to change I2C test mode further.
     uint8_t i2c_test_mode = I2C_TEST_MODE;
@@ -149,6 +149,9 @@ int main(void)
         // ADC tests
         case ADC_TEST_BASE:
             test_adc();
+            break;
+        case ADC_TEST_IT:
+            test_adc_it();
             break;
 
         // Misc tests
