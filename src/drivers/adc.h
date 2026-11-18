@@ -14,6 +14,7 @@
 
 #include "stm32f4xx.h"
 #include <stdint.h>
+#include "common.h"
 
 //======================================================================================//}
 //                  Public Constants
@@ -159,6 +160,13 @@ typedef enum : uint32_t {
 //} Callback Options
 //=========================================//{
 
+typedef enum : uint32_t {
+    ADC_CALLBACK_EV_REGULAR_EOC,
+    ADC_CALLBACK_EV_INJECTED_EOC,
+    ADC_CALLBACK_EV_OVERRUN,
+} adc_callback_ev_e;
+
+
 //} Interrupt Handler Constants
 //=========================================//{
 
@@ -249,6 +257,9 @@ void adc_init(adc_handle *const p_adc_handle);
 
 void adc_start_regular_conversion(adc_reg_def *const p_adcx);
 void adc_start_injected_conversion(adc_reg_def *const p_adcx);
+void adc_start_regular_conversion_it(adc_reg_def *const p_adcx);
+void adc_start_injected_conversion_it(adc_reg_def *const p_adcx);
+
 uint32_t adc_get_regular_conversion(adc_reg_def *const p_adcx);
 uint32_t adc_get_injected_1_conversion(adc_reg_def *const p_adcx);
 uint32_t adc_get_injected_2_conversion(adc_reg_def *const p_adcx);
@@ -291,6 +302,10 @@ void adc_set_resolution(adc_reg_def *const p_adcx, adc_resolution_e resolution);
 
 void adc_set_end_of_conversion(adc_reg_def *const p_adcx, adc_end_of_conversion_sel_e eoc_sel);
 
+void adc_it_handler(adc_reg_def *const p_adcx);
+
+// User implement callback function to handle.
+__WEAK void adc_callback(adc_reg_def *const p_adcx, adc_callback_ev_e callback_ev);
 #endif // ADC_H
 
 // *End of file*
