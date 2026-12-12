@@ -158,12 +158,27 @@ void test_delay(void)
 {
     while (1)
     {
-        tim_delay(1, TIM_UNIT_S);
+        for (uint32_t i = 0; i < 50000; i++);
+
+        printf_("A");
         toggle_debug_pin();
-        // tim_delay(100, TIM_UNIT_MS);
-        // toggle_debug_pin();
-        // tim_delay(110, TIM_UNIT_US);
-        // toggle_debug_pin();
+        tim_delay(250, TIM_UNIT_MS);
+
+        printf_("B");
+        toggle_debug_pin();
+        tim_delay(200, TIM_UNIT_MS);
+
+        printf_("C");
+        toggle_debug_pin();
+        tim_delay(150, TIM_UNIT_MS);
+
+        printf_("D");
+        toggle_debug_pin();
+        tim_delay(100, TIM_UNIT_MS);
+
+        printf_("E");
+        toggle_debug_pin();
+        tim_delay(50, TIM_UNIT_MS);
     }
 }
 

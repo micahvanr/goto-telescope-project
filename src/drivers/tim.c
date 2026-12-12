@@ -667,7 +667,6 @@ static void assert_tim_oc_config_param(tim_reg_def const *const p_timx, tim_oc_c
 static void assert_tim_peri_param(tim_reg_def const *const p_timx);
 
 // General helper functions
-static void set_prescaler_count(tim_reg_def *const p_timx, uint32_t time, tim_unit_of_time_e unit);
 static inline bool check_overflow(tim_reg_def const *const p_timx, uint32_t check_num, uint32_t factor);
 static inline uint32_t get_ccr_pwm(tim_reg_def const *const p_timx, uint32_t duty_cycle);
 static tim_type_e get_tim_type(tim_reg_def const *const p_timx);
@@ -681,6 +680,27 @@ static inline bool is_tim_channel_initialized(tim_reg_def const *const p_timx, t
 //======================================================================================//}
 //                  Public Function Implementation
 //======================================================================================//{
+
+//============================================================================//{
+//  Function: tim_delay_init
+//  Overview: Initialize the delay timer used in delay functions.
+//  Parameters:
+//      None
+//  Return:
+//      None
+//  Note: None
+//============================================================================//}
+void tim_delay_init(void)
+{
+    tim_handle delay_handler = {0};
+
+    delay_handler.p_timx                  = DELAY_TIMER;
+    delay_handler.tim_conf.preload        = TIM_ARR_PRELOAD_EN;
+    delay_handler.tim_conf.one_pulse_mode = TIM_ONE_PULSE_MODE_EN;
+    delay_handler.tim_conf.clock_sel      = TIM_CLK_SEL_INTERNAL;
+
+    tim_init(&delay_handler);
+}
 
 //============================================================================//{
 //  Function: tim_delay
@@ -698,27 +718,12 @@ static inline bool is_tim_channel_initialized(tim_reg_def const *const p_timx, t
 //============================================================================//}
 void tim_delay(uint32_t const period, tim_unit_of_time_e const unit)
 {
-    static uint8_t initialized = false;
-    tim_handle delay_handler   = {0};
+    tim_set_prescaler_count(DELAY_TIMER, period, unit);
 
-    delay_handler.p_timx = DELAY_TIMER;
-    if (false == initialized)
-    {
-        delay_handler.tim_conf.preload        = TIM_ARR_PRELOAD_EN;
-        delay_handler.tim_conf.one_pulse_mode = TIM_ONE_PULSE_MODE_DI;
-        delay_handler.tim_conf.clock_sel      = TIM_CLK_SEL_INTERNAL;
+    tim_start(DELAY_TIMER);
 
-        delay_handler.timing_conf.time = period;
-        delay_handler.timing_conf.unit = unit;
-
-        tim_init(&delay_handler);
-        initialized = true;
-    }
-
-    tim_start(delay_handler.p_timx);
-
-    while (tim_read_status(delay_handler.p_timx) != TIM_UPDATE_FOUND);
-    tim_reset_status(delay_handler.p_timx);
+    while (tim_read_status(DELAY_TIMER) != TIM_UPDATE_FOUND);
+    tim_reset_status(DELAY_TIMER);
 }
 
 //============================================================================//{
@@ -781,7 +786,7 @@ void tim_init(tim_handle *const p_tim_handle)
     }
     else if ((p_tim_handle->timing_conf.time != 0) && (p_tim_handle->timing_conf.unit != 0))
     {
-        set_prescaler_count(p_tim_handle->p_timx, p_tim_handle->timing_conf.time, p_tim_handle->timing_conf.unit);
+        tim_set_prescaler_count(p_tim_handle->p_timx, p_tim_handle->timing_conf.time, p_tim_handle->timing_conf.unit);
     }
     // Set ARR preload
     // (if preload is off, the count value will count to this new value immediately)
@@ -890,6 +895,10 @@ void tim_start(tim_reg_def *const p_timx)
     {
         ASSERT(false);
     }
+
+    p_timx->EGR |= TIM_EGR_UG;
+    p_timx->SR &= ~TIM_SR_UIF;
+
     p_timx->CR1 |= TIM_CR1_CEN;
 }
 
@@ -1355,11 +1364,25 @@ bus_types tim_get_bus(tim_reg_def const *const p_timx)
     return tim_bus;
 }
 
-//======================================================================================//}
-//                  Private Function Implementation
-//======================================================================================//{
-
-static void set_prescaler_count(tim_reg_def *const p_timx, uint32_t time, tim_unit_of_time_e unit)
+//============================================================================//{
+//  Function: tim_set_prescaler_count
+//  Overview: Set the prescaler and count for the given timer.
+//  Parameters:
+//      p_TIMx: TIMER register structure macro.
+//          TIMx (1-14)
+//      time:
+//      unit
+//          TIM_UNIT_S
+//          TIM_UNIT_MS
+//          TIM_UNIT_US
+//          TIM_UNIT_HZ
+//          TIM_UNIT_KHZ
+//          TIM_UNIT_MHZ
+//  Return:
+//      None
+//  Note: None
+//============================================================================//}
+void tim_set_prescaler_count(tim_reg_def *const p_timx, uint32_t time, tim_unit_of_time_e unit)
 {
 
     uint32_t found_setting = false;
@@ -1475,6 +1498,10 @@ static void set_prescaler_count(tim_reg_def *const p_timx, uint32_t time, tim_un
     p_timx->PSC = prescaler;
     p_timx->ARR = count;
 }
+
+//======================================================================================//}
+//                  Private Function Implementation
+//======================================================================================//{
 
 // Checks multiplication against an unsigned 16 bit variable.
 // Returns true if there is an overflow.
