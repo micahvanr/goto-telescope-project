@@ -13,7 +13,9 @@
 #include "common.h"
 #include "gpio.h"
 #include "printf.h"
+#include "rcc.h"
 #include "stm32f4xx.h"
+#include "tim.h"
 #include <string.h>
 
 //======================================================================================//}
@@ -31,15 +33,21 @@ adc_handle g_adc_handle = {0};
 //======================================================================================//{
 
 void adc_in_gpio_setup(void);
+void adc_scan_in_gpio_setup(void);
+
 void setup_adc(void);
+void setup_scan_adc(void);
 
 //======================================================================================//}
 //                  Public Test Function Implementation
 //======================================================================================//{
 
+// TODO: Add more tests for the various functionalities.
+// - Injected
+
 //============================================================================//{
 //  Function: test_adc
-//  Overview: Test ADC with logic analyzer.
+//  Overview: Test ADC with logic analyzer and poteniometer.
 //  Test goals:
 //      - ADC value outputs data between 0 - 4096.
 //      - Basic ADC setup
@@ -69,7 +77,7 @@ void test_adc(void)
 
 //============================================================================//{
 //  Function: test_adc_it
-//  Overview: Test ADC with logic analyzer.
+//  Overview: Test ADC interrupts with logic analyzer and poteniometer.
 //  Test goals:
 //      - ADC value outputs data between 0 - 4096.
 //      - Basic ADC setup
@@ -95,19 +103,96 @@ void test_adc_it(void)
     }
 }
 
+//============================================================================//{
+//  Function: test_adc_scan
+//  Overview: Test ADC scan with logic analyzer and poteniometer.
+//  Test goals:
+//      - ADC value outputs data between 0 - 4096.
+//      - Basic ADC setup
+//      - ADC scan feature
+//  Setup:
+//      - PA2 -> logic analyzer: read printf
+//      - PC3 -> logic analyzer: connect ADC pin to middle pin of potentiometer.
+//      - PC2 -> 3.3V rail
+//      - PC1 -> ground rail
+//  Expectations: Use logic analyzer to read printf which contains ADC data. The data
+//      should output the following sequence. First data should be from 3.3V rail so it
+//      should be close to the max (~4096). Second should be from the potentiometer so it
+//      will depend on potentiometer position. Thirdly should be from the ground rail so
+//      it should be close to the minimum (~0).
+//  Note: None
+//============================================================================//}
+void test_adc_scan(void)
+{
+    // Set APB2 prescaler to divide by 8 when using a lower sampling time.
+    // Otherwise ADC is too fast and will cause overrun.
+#if 0 
+    rcc_set_apb_prescaler(APB2_BUS, RCC_APB_PRESCALER_8);
+#endif
+
+    adc_scan_in_gpio_setup();
+
+    setup_scan_adc();
+
+    printf_("Start\n");
+    tim_delay(5, TIM_UNIT_MS);
+    for (;;)
+    {
+        printf_("Next\n");
+        adc_start_regular_conversion(g_adc_handle.p_adcx);
+        for (uint32_t conversion = 0; conversion < 3; conversion++)
+        {
+            while (!adc_is_ready_regular_conversion(g_adc_handle.p_adcx))
+            {
+                if (adc_is_overrun(g_adc_handle.p_adcx))
+                {
+                    printf_("Ovr\n");
+                }
+            }
+
+            uint32_t conversion_data = adc_get_regular_conversion(g_adc_handle.p_adcx);
+            printf_("OD%ld\n", conversion_data);
+        }
+        printf_("End\n");
+    }
+}
+
 //======================================================================================//}
 //                  Private Function Implementation
 //======================================================================================//{
 
 void adc_in_gpio_setup(void)
 {
-    gpio_handle pin_pa3       = {0};
-    pin_pa3.p_gpiox           = GPIOC;
-    pin_pa3.gpio_conf.pin_num = PIN_NUM_3;
-    pin_pa3.gpio_conf.mode    = GPIO_MODE_ANALOG;
+    // ADC_IN13
+    gpio_handle pin_pc3       = {0};
+    pin_pc3.p_gpiox           = GPIOC;
+    pin_pc3.gpio_conf.pin_num = PIN_NUM_3;
+    pin_pc3.gpio_conf.mode    = GPIO_MODE_ANALOG;
+    gpio_init(&pin_pc3);
+}
 
-    gpio_init(&pin_pa3);
-    UNUSED(pin_pa3);
+void adc_scan_in_gpio_setup(void)
+{
+    // ADC_IN13
+    gpio_handle pin_pc3       = {0};
+    pin_pc3.p_gpiox           = GPIOC;
+    pin_pc3.gpio_conf.pin_num = PIN_NUM_3;
+    pin_pc3.gpio_conf.mode    = GPIO_MODE_ANALOG;
+    gpio_init(&pin_pc3);
+
+    // ADC_IN12
+    gpio_handle pin_pc2       = {0};
+    pin_pc2.p_gpiox           = GPIOC;
+    pin_pc2.gpio_conf.pin_num = PIN_NUM_2;
+    pin_pc2.gpio_conf.mode    = GPIO_MODE_ANALOG;
+    gpio_init(&pin_pc2);
+
+    // ADC_IN11
+    gpio_handle pin_pc1       = {0};
+    pin_pc1.p_gpiox           = GPIOC;
+    pin_pc1.gpio_conf.pin_num = PIN_NUM_1;
+    pin_pc1.gpio_conf.mode    = GPIO_MODE_ANALOG;
+    gpio_init(&pin_pc1);
 }
 
 void setup_adc(void)
@@ -127,6 +212,31 @@ void setup_adc(void)
     adc_sampling_time_e sampling_times[ADC_NUM_OF_CHANNELS] = {0};
     sampling_times[ADC_IN13]                                = ADC_SAMPLING_TIME_480_CYCLES;
     memcpy(g_adc_handle.adc_conf.sampling_time, sampling_times, sizeof(ADC_IN13));
+
+    adc_init(&g_adc_handle);
+}
+
+void setup_scan_adc(void)
+{
+    adc_channels_e regular_channels_selected[]         = {ADC_IN11, ADC_IN13, ADC_IN12};
+    g_adc_handle.regular_config.regular_channel_length = sizeof(regular_channels_selected) / sizeof(ADC_IN0);
+    memcpy(g_adc_handle.regular_config.regular_channel_seq, regular_channels_selected,
+           sizeof(regular_channels_selected));
+
+    g_adc_handle.p_adcx                   = ADC1;
+    g_adc_handle.adc_conf.clk_pre         = ADC_CLK_PRE_DIV8;
+    g_adc_handle.adc_conf.conversion_mode = ADC_CONVERSION_MODE_SINGLE;
+    g_adc_handle.adc_conf.data_alignment  = ADC_DATA_ALIGNMENT_RIGHT;
+    g_adc_handle.adc_conf.resolution      = ADC_RESOLUTION_12_BIT;
+    g_adc_handle.adc_conf.scan            = ENABLE;
+    g_adc_handle.adc_conf.eoc_sel         = ADC_EOC_SEL_EACH;
+
+    adc_sampling_time_e sampling_times[ADC_NUM_OF_CHANNELS] = {0};
+    sampling_times[ADC_IN13]                                = ADC_SAMPLING_TIME_480_CYCLES;
+    sampling_times[ADC_IN12]                                = ADC_SAMPLING_TIME_480_CYCLES;
+    sampling_times[ADC_IN11]                                = ADC_SAMPLING_TIME_480_CYCLES;
+    sampling_times[ADC_IN10]                                = ADC_SAMPLING_TIME_480_CYCLES;
+    memcpy(g_adc_handle.adc_conf.sampling_time, sampling_times, sizeof(sampling_times));
 
     adc_init(&g_adc_handle);
 }

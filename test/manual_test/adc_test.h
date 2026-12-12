@@ -18,6 +18,8 @@
 
 void test_adc(void);
 void test_adc_it(void);
+void test_adc_scan(void);
+void test_adc_ext_trig(void);
 
 #endif // ADC_TEST_H
 

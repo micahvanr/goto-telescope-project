@@ -32,6 +32,8 @@ typedef enum : uint8_t {
     // ADC test options
     ADC_TEST_BASE,
     ADC_TEST_IT,
+    ADC_TEST_SCAN,
+    ADC_TEST_EXT_TRIG,
 
     // Misc tests options
     MISC_TEST_ASSERT,
