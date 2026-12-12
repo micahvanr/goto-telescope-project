@@ -1048,6 +1048,7 @@ typedef enum : uint32_t {
 //======================================================================================//{
 
 static void init_mco_gpio_pin(rcc_mco_sel_e mco_select);
+static void assert_apb_prescaler_param(rcc_apb_prescaler_e prescaler);
 
 //======================================================================================//}
 //                  Public Function Implementation
@@ -1589,6 +1590,43 @@ uint32_t rcc_get_timer_clock_freq_hz(bus_types const bus)
 }
 
 //============================================================================//{
+//  Function: rcc_set_apb_prescaler
+//  Overview: Set the prescaler for the specified APB bus.
+//  Parameters:
+//      bus:
+//          APB1_BUS
+//          APB2_BUS
+//      prescaler:
+//          RCC_APB_PRESCALER_1
+//          RCC_APB_PRESCALER_2
+//          RCC_APB_PRESCALER_4
+//          RCC_APB_PRESCALER_8
+//          RCC_APB_PRESCALER_16
+//  Return:
+//      None
+//  Note: None
+//============================================================================//}
+void rcc_set_apb_prescaler(bus_types bus, rcc_apb_prescaler_e prescaler)
+{
+    assert_apb_prescaler_param(prescaler);
+
+    if (APB1_BUS == bus)
+    {
+        RCC->CFGR &= ~(RCC_CFGR_PPRE1_MASK << RCC_CFGR_PPRE1_POS);
+        RCC->CFGR |= prescaler << RCC_CFGR_PPRE1_POS;
+    }
+    else if (APB2_BUS == bus)
+    {
+        RCC->CFGR &= ~(RCC_CFGR_PPRE2_MASK << RCC_CFGR_PPRE2_POS);
+        RCC->CFGR |= prescaler << RCC_CFGR_PPRE2_POS;
+    }
+    else
+    {
+        ASSERT(false);
+    }
+}
+
+//============================================================================//{
 //  Function: rcc_sel_rtc_clk_src
 //  Overview: Set the RTC clock source.
 //  Parameters:
@@ -1756,6 +1794,13 @@ static void init_mco_gpio_pin(rcc_mco_sel_e const mco_select)
             ASSERT(false);
     }
     gpio_init(&mco_gpio_pin);
+}
+
+static void assert_apb_prescaler_param(rcc_apb_prescaler_e prescaler)
+{
+    ASSERT((RCC_APB_PRESCALER_1 == prescaler) || (RCC_APB_PRESCALER_2 == prescaler)
+           || (RCC_APB_PRESCALER_4 == prescaler) || (RCC_APB_PRESCALER_8 == prescaler)
+           || (RCC_APB_PRESCALER_16 == prescaler));
 }
 
 // *End of file*

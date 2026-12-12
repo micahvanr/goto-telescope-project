@@ -141,6 +141,14 @@ typedef enum : uint32_t {
     RCC_RTC_HSE_PRE_31 = 0b11111,
 } rcc_rtc_hse_pre_e;
 
+typedef enum : uint32_t {
+    RCC_APB_PRESCALER_1  = 0b000,
+    RCC_APB_PRESCALER_2  = 0b100,
+    RCC_APB_PRESCALER_4  = 0b101,
+    RCC_APB_PRESCALER_8  = 0b110,
+    RCC_APB_PRESCALER_16 = 0b111,
+} rcc_apb_prescaler_e;
+
 //======================================================================================//}
 //                  Structure Definitions
 //======================================================================================//{
@@ -209,6 +217,8 @@ uint32_t rcc_get_pll_freq_hz(void);
 uint32_t rcc_get_sys_clock_freq_hz(void);
 uint32_t rcc_get_bus_clock_freq_hz(bus_types bus);
 uint32_t rcc_get_timer_clock_freq_hz(bus_types bus);
+
+void rcc_set_apb_prescaler(bus_types bus, rcc_apb_prescaler_e prescaler);
 
 void rcc_set_rtc_clk_src(rcc_rtc_clk_src_e rtc_clk_sel);
 void rcc_set_rtc_pre(rcc_rtc_hse_pre_e hse_pre);
