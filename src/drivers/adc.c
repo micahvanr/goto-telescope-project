@@ -668,6 +668,7 @@ void adc_init(adc_handle *const p_adc_handle)
 void adc_start_regular_conversion(adc_reg_def *const p_adcx)
 {
     assert_adc_peri_param(p_adcx);
+    // FIX: Change to assert(x);
     is_adc_init_status(p_adcx);
 
     p_adcx->CR2 |= ADC_CR2_SWSTART;
@@ -776,8 +777,9 @@ bool adc_is_ready_regular_conversion(adc_reg_def *const p_adcx)
 {
     assert_adc_peri_param(p_adcx);
     is_adc_init_status(p_adcx);
+    uint32_t const eoc_flag = (1 << (ADC_COMMON_ADC_WIDTH * map_adc_port_to_num(p_adcx))) << ADC_CSR_EOC1_POS;
 
-    return (p_adcx->SR >> ADC_SR_EOC_POS) & ADC_SR_EOC_MASK;
+    return ADC_COMMON->CSR & eoc_flag;
 }
 
 //============================================================================//{
@@ -817,6 +819,13 @@ void adc_clear_overrun(adc_reg_def *const p_adcx)
     p_adcx->SR &= ~ADC_SR_OVR;
 }
 
+bool adc_is_overrun(adc_reg_def *const p_adcx)
+{
+    assert_adc_peri_param(p_adcx);
+    is_adc_init_status(p_adcx);
+
+    return p_adcx->SR & ADC_SR_OVR;
+}
 //============================================================================//{
 //  Function: adc_on_off
 //  Overview: Enable or disable the ADC peripheral.
@@ -1070,13 +1079,14 @@ void adc_togglable_scan_mode(adc_reg_def *const p_adcx, togglable_e const toggle
 //      of n conversions. Grouping conversions into n size groups.
 //      n = discont_channel_cnt
 //============================================================================//}
-void adc_set_regular_discont(adc_reg_def *const p_adcx, adc_discont_mode_channel_count_e discont_channel_cnt)
+void adc_set_regular_discont(adc_reg_def *const p_adcx, adc_discont_mode_channel_count_e discont_channel_cnt,
+                             togglable_e toggle)
 {
     assert_adc_peri_param(p_adcx);
     is_adc_init_status(p_adcx);
     assert_discont_channel_cnt_param(discont_channel_cnt);
 
-    if (ADC_DISCONT_CHANNEL_COUNT_DIS == discont_channel_cnt)
+    if (DISABLE == toggle)
     {
         p_adcx->CR1 &= ~ADC_CR1_DISCEN;
     }
@@ -1104,13 +1114,14 @@ void adc_set_regular_discont(adc_reg_def *const p_adcx, adc_discont_mode_channel
 //      of n conversions. Grouping conversions into n size groups.
 //      n = discont_channel_cnt
 //============================================================================//}
-void adc_set_injected_discont(adc_reg_def *const p_adcx, adc_discont_mode_channel_count_e discont_channel_cnt)
+void adc_set_injected_discont(adc_reg_def *const p_adcx, adc_discont_mode_channel_count_e discont_channel_cnt,
+                              togglable_e toggle)
 {
     assert_adc_peri_param(p_adcx);
     is_adc_init_status(p_adcx);
     assert_discont_channel_cnt_param(discont_channel_cnt);
 
-    if (ADC_DISCONT_CHANNEL_COUNT_DIS == discont_channel_cnt)
+    if (DISABLE == toggle)
     {
         p_adcx->CR1 &= ~ADC_CR1_JDISCEN;
     }
@@ -1320,7 +1331,7 @@ void adc_it_handler(adc_reg_def *const p_adcx)
 {
     uint32_t const adc_specific_status_reg = ADC_COMMON->CSR;
 
-    uint32_t const overrun_flag     = (1 << (ADC_COMMON_BASE_ADDR * map_adc_port_to_num(p_adcx))) << ADC_CSR_OVR1_POS;
+    uint32_t const overrun_flag     = (1 << (ADC_COMMON_ADC_WIDTH * map_adc_port_to_num(p_adcx))) << ADC_CSR_OVR1_POS;
     bool const is_overrun_triggered = adc_specific_status_reg & overrun_flag;
     if (is_overrun_triggered)
     {
@@ -1328,7 +1339,7 @@ void adc_it_handler(adc_reg_def *const p_adcx)
         p_adcx->SR &= ~ADC_SR_OVR;
     }
 
-    uint32_t const regular_eoc_flag = (1 << (ADC_COMMON_BASE_ADDR * map_adc_port_to_num(p_adcx))) << ADC_CSR_EOC1_POS;
+    uint32_t const regular_eoc_flag = (1 << (ADC_COMMON_ADC_WIDTH * map_adc_port_to_num(p_adcx))) << ADC_CSR_EOC1_POS;
     bool const is_regular_eoc_triggered = adc_specific_status_reg & regular_eoc_flag;
     if (is_regular_eoc_triggered)
     {
@@ -1336,7 +1347,7 @@ void adc_it_handler(adc_reg_def *const p_adcx)
         p_adcx->SR &= ~ADC_SR_EOC;
     }
 
-    uint32_t const injected_eoc_flag = (1 << (ADC_COMMON_BASE_ADDR * map_adc_port_to_num(p_adcx))) << ADC_CSR_JEOC1_POS;
+    uint32_t const injected_eoc_flag = (1 << (ADC_COMMON_ADC_WIDTH * map_adc_port_to_num(p_adcx))) << ADC_CSR_JEOC1_POS;
     bool const is_injected_eoc_triggered = adc_specific_status_reg & injected_eoc_flag;
     if (is_injected_eoc_triggered)
     {
@@ -1459,8 +1470,8 @@ static inline void assert_discont_channel_cnt_param(adc_discont_mode_channel_cou
         (ADC_DISCONT_CHANNEL_COUNT_1 == discont_channel_cnt) || (ADC_DISCONT_CHANNEL_COUNT_2 == discont_channel_cnt)
         || (ADC_DISCONT_CHANNEL_COUNT_3 == discont_channel_cnt) || (ADC_DISCONT_CHANNEL_COUNT_4 == discont_channel_cnt)
         || (ADC_DISCONT_CHANNEL_COUNT_5 == discont_channel_cnt) || (ADC_DISCONT_CHANNEL_COUNT_6 == discont_channel_cnt)
-        || (ADC_DISCONT_CHANNEL_COUNT_7 == discont_channel_cnt) || (ADC_DISCONT_CHANNEL_COUNT_8 == discont_channel_cnt)
-        || (ADC_DISCONT_CHANNEL_COUNT_DIS == discont_channel_cnt));
+        || (ADC_DISCONT_CHANNEL_COUNT_7 == discont_channel_cnt)
+        || (ADC_DISCONT_CHANNEL_COUNT_8 == discont_channel_cnt));
 }
 
 static inline void set_adc_init_status(adc_reg_def const *const p_adcx)
@@ -1539,7 +1550,7 @@ static inline void adc_configure_regular_group(adc_reg_def *const p_adcx, adc_re
         adc_set_regular_channel_seq(p_adcx, regular_conf.regular_channel_seq, regular_conf.regular_channel_length);
     }
 
-    adc_set_regular_discont(p_adcx, regular_conf.regular_discont);
+    adc_set_regular_discont(p_adcx, regular_conf.regular_discont, regular_conf.discont_mode);
 
     adc_set_regular_conversion_trig(p_adcx, regular_conf.regular_external_trig_en, regular_conf.regular_external_ev);
 }
@@ -1553,7 +1564,7 @@ static inline void adc_configure_injected_group(adc_reg_def *const p_adcx, adc_i
         adc_set_injected_channel_seq(p_adcx, injected_conf.injected_channel_seq, injected_conf.injected_channel_length);
     }
 
-    adc_set_injected_discont(p_adcx, injected_conf.injected_discont);
+    adc_set_injected_discont(p_adcx, injected_conf.injected_discont, injected_conf.discont_mode);
 
     adc_set_injected_conversion_trig(p_adcx, injected_conf.injected_external_trig_en,
                                      injected_conf.injected_external_en);
