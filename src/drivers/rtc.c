@@ -849,7 +849,7 @@ static inline void assert_wakeup_clk_sel_param(rtc_wakeup_clk_sel_e clk_sel);
 //      None
 //  Note: None
 //============================================================================//}
-void rtc_init(rtc_handler *const p_rtc_handler)
+void rtc_init(rtc_handler const *const p_rtc_handler)
 {
     uint8_t const UPDATE_ALLOWED = (1 << 6);
 
@@ -1890,14 +1890,13 @@ static void disable_alarm(rtc_alarm_sel_e const alarm_sel)
 
 static inline void assert_alarm_sel_param(rtc_alarm_sel_e alarm_sel)
 {
-    ASSERT((RTC_ALARM_A_SEL == alarm_sel) || (RTC_ALARM_A_SEL == alarm_sel));
+    ASSERT((RTC_ALARM_A_SEL == alarm_sel) || (RTC_ALARM_B_SEL == alarm_sel));
 }
 
 static inline void assert_it_opt_param(rtc_it_options_e it_option)
 {
-    ASSERT((RTC_IT_OPT_NA == it_option) || (RTC_IT_OPT_NA == it_option) || (RTC_IT_OPT_ALARM == it_option)
-           || (RTC_IT_OPT_WAKEUP == it_option) || (RTC_IT_OPT_TIMESTAMP == it_option)
-           || (RTC_IT_OPT_TAMPER == it_option));
+    ASSERT((RTC_IT_OPT_NA == it_option) || (RTC_IT_OPT_ALARM == it_option) || (RTC_IT_OPT_WAKEUP == it_option)
+           || (RTC_IT_OPT_TIMESTAMP == it_option) || (RTC_IT_OPT_TAMPER == it_option));
 }
 
 static inline void assert_seconds_param(uint8_t const seconds)
@@ -1958,9 +1957,9 @@ static inline void assert_weekday_param(rtc_weekdays_e const weekday)
 }
 static inline void assert_wakeup_clk_sel_param(rtc_wakeup_clk_sel_e clk_sel)
 {
-    ASSERT((clk_sel = RTC_WAKEUP_RTC_CLK_DIV16) || (clk_sel = RTC_WAKEUP_RTC_CLK_DIV8)
-           || (clk_sel = RTC_WAKEUP_RTC_CLK_DIV4) || (clk_sel = RTC_WAKEUP_RTC_CLK_DIV2)
-           || (clk_sel = RTC_WAKEUP_SPRE_CLK) || (clk_sel = RTC_WAKEUP_SPRE_CLK_EXTRA_BIT));
+    ASSERT((RTC_WAKEUP_RTC_CLK_DIV16 == clk_sel) || (RTC_WAKEUP_RTC_CLK_DIV8 == clk_sel)
+           || (RTC_WAKEUP_RTC_CLK_DIV4 == clk_sel) || (RTC_WAKEUP_RTC_CLK_DIV2 == clk_sel)
+           || (RTC_WAKEUP_SPRE_CLK == clk_sel) || (RTC_WAKEUP_SPRE_CLK_EXTRA_BIT == clk_sel));
 }
 
 // *End of file*

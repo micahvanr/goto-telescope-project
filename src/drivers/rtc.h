@@ -225,7 +225,7 @@ typedef struct {
 //                  Public Function Prototypes
 //======================================================================================//{
 
-void rtc_init(rtc_handler *const p_rtc_handler);
+void rtc_init(rtc_handler const *const p_rtc_handler);
 
 rtc_time_am_pm_e rtc_get_time_format(void);
 uint8_t rtc_get_hours(void);
