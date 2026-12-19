@@ -29,12 +29,18 @@ typedef enum : uint8_t {
     RTC_TEST_TIMESTAMP,
     RTC_TEST_WAKEUP,
 
+    // ADC test options
+    ADC_TEST_BASE,
+    ADC_TEST_IT,
+    ADC_TEST_SCAN,
+    ADC_TEST_INJECTED,
+
     // Misc tests options
     MISC_TEST_ASSERT,
     MISC_TEST_GET_CLOCK,
     MISC_TEST_PRINTF,
 } test_type_e;
 
-#endif
+#endif // TEST_TYPES_H
 
 // *End of file*

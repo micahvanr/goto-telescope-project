@@ -23,6 +23,6 @@ void test_i2c_slave_transmit_it(void);
 void test_i2c_master_receive_it(void);
 void test_i2c_slave_receive_it(void);
 
-#endif
+#endif // I2C_TEST_H
 
 // *End of file*

@@ -30,6 +30,6 @@ void test_oc_pwm(void);
 void test_ic_it(void);
 void test_it(void);
 
-#endif
+#endif // TIMER_TEST_H
 
 // *End of file*

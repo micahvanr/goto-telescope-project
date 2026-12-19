@@ -22,6 +22,6 @@ void test_assert(void);
 void test_get_clock(void);
 void test_printf(void);
 
-#endif
+#endif // MISC_TEST_H
 
 // *End of file*

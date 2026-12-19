@@ -1915,7 +1915,7 @@ void printf_init()
     printf_gpio_init();
     usart_handle printf_usart                 = {0};
     printf_usart.p_usartx                     = PRINTF_USART;
-    printf_usart.usart_conf.baudrate          = USART_BAUDRATE_115200;
+    printf_usart.usart_conf.baudrate          = USART_BAUDRATE_460800;
     printf_usart.usart_conf.oversampling_mode = USART_OVERSAMPLING_16;
     printf_usart.usart_conf.parity_control    = USART_PARITY_CONTROL_DISABLE;
     printf_usart.usart_conf.stop_bits         = USART_STOP_BITS_1;

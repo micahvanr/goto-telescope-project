@@ -11,11 +11,13 @@
 #include "rtc_test.h"
 #include "test_types.h"
 #include "gpio_test.h"
+#include "tim.h"
 #include "timer_test.h"
 #include "usart_test.h"
 #include "misc_test.h"
 #include "i2c_test.h"
 #include "i2c_test_arduino/i2c_com_config.h"
+#include "adc_test.h"
 // clang-format on
 
 #include "assert_handler.h"
@@ -26,13 +28,12 @@
 
 // TODO: Refactor linker script and startup code.
 
-// TODO: Add project roadmap using mermaid markdown.
 // TODO: Think about removing handle struct.
 
 int main(void)
 {
     // NOTE: Change this variable to run the correct test.
-    test_type_e test = TIMER_TEST_FREQ;
+    test_type_e test = ADC_TEST_INJECTED;
 
     // NOTE: Change "I2C_TEST_MODE" constant to change I2C test mode further.
     uint8_t i2c_test_mode = I2C_TEST_MODE;
@@ -43,6 +44,8 @@ int main(void)
     // Uses PA3
     debug_pin_init();
     debug_button_init();
+
+    tim_delay_init();
 
     // NOTE: Uncomment line below if you want to run the program after button press.
     // while(!read_debug_button());
@@ -144,6 +147,20 @@ int main(void)
             break;
         case RTC_TEST_WAKEUP:
             test_rtc_wakeup();
+            break;
+
+        // ADC tests
+        case ADC_TEST_BASE:
+            test_adc();
+            break;
+        case ADC_TEST_IT:
+            test_adc_it();
+            break;
+        case ADC_TEST_SCAN:
+            test_adc_scan();
+            break;
+        case ADC_TEST_INJECTED:
+            test_adc_injected();
             break;
 
         // Misc tests

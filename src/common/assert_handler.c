@@ -25,17 +25,6 @@ static void blink_led(void);
 //                  Public Function Implementation
 //======================================================================================//{
 
-//============================================================================//{
-//  Function: foo
-//  Overview: Brief description of function
-//  Parameters:
-//      var name: brief overview
-//          OPTIONS_x (x-x)
-//  Return:
-//      var type: brief overview
-//          OPTIONS_x (x-x)
-//  Note: None
-//============================================================================//}
 // Function used by ASSERT() macro
 void assert_handler(void)
 {

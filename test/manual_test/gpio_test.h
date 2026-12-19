@@ -19,6 +19,6 @@ void test_gpio_blink_led(void);
 void test_gpio_read_write(void);
 void test_gpio_it(void);
 
-#endif
+#endif // GPIO_TEST_H
 
 // *End of file*

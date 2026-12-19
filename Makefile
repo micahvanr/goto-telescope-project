@@ -65,14 +65,16 @@ DRIVER_FILES =	main \
 				pwr \
 				exti \
 				syscfg \
-				nvic
+				nvic \
+				adc
 
 MANUAL_TEST_FILES = gpio_test \
 					usart_test \
 					i2c_test \
 					misc_test \
 					timer_test \
-					rtc_test
+					rtc_test \
+					adc_test
 
 COMMON_FILES = assert_handler \
 				printf \
@@ -126,7 +128,7 @@ LDFLAGS = -mcpu=$(MACH) $(SPECS) -T $(LINKER) -Wl,-Map=$(TARGET).map $(OPTIMIZAT
 # Phonies
 .PHONY: all clean map cppcheck flash re test test_clean cc_gen arduino 
 
-all: debug
+all: debug 
 
 debug: $(TARGET).elf asm_gen size
 

@@ -8,13 +8,18 @@ be avoided but the ones listed in this table are okay to use.
 | addr | address |
 | af | alternate function |
 | alt | alternate |
+| cnt | count |
 | comm | communication |
 | config | configure |
+| curr | current |
 | def | definition |
 | di | disable |
+| discont | discontinuous |
+| ea | each |
 | en | enable |
 | err | error |
 | ev | event |
+| ext | external |
 | exti | external interrupt/event controller |
 | fn | function |
 | freq | frequency |
@@ -40,8 +45,10 @@ be avoided but the ones listed in this table are okay to use.
 | rtc | real time clock |
 | rx | receive |
 | sel | select |
+| seq | sequence |
 | temp | temporary |
 | tim | timer |
+| trig | trigger |
 | tx | transmit |
 | usart | universal synchronous asynchronous receiver transmitter |
 | usec | microsecond |
