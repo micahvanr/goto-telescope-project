@@ -128,7 +128,7 @@ LDFLAGS = -mcpu=$(MACH) $(SPECS) -T $(LINKER) -Wl,-Map=$(TARGET).map $(OPTIMIZAT
 # Phonies
 .PHONY: all clean map cppcheck flash re test test_clean cc_gen arduino 
 
-all: format debug 
+all: debug 
 
 debug: $(TARGET).elf asm_gen size
 
