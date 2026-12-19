@@ -1371,7 +1371,7 @@ void rcc_usart_togglable_clock(usart_reg_def const *const p_usartx, togglable_e 
 //      None
 //  Note: Resets all ADCs
 //============================================================================//}
-void rcc_adc_toggable_clock(adc_reg_def *const p_adcx, togglable_e toggle)
+void rcc_adc_toggable_clock(adc_reg_def const *const p_adcx, togglable_e const toggle)
 {
 
     switch (toggle)
