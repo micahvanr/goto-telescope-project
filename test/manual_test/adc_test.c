@@ -2,8 +2,11 @@
 //  File: adc_test.c
 //  Overview: Tests some of the ADC functionality.
 //  Tests:
-//      - List of tests (should describe test functions)
-//  Notes: Additional notes that user might/should want to know. (None)
+//      - Basic ADC conversion
+//      - Interrupt triggered ADC conversion
+//      - Scan mode
+//      - Injected channel conversions
+//  Notes: None
 //======================================================================================//}
 
 //} Includes
@@ -13,7 +16,6 @@
 #include "common.h"
 #include "gpio.h"
 #include "printf.h"
-#include "rcc.h"
 #include "stm32f4xx.h"
 #include "tim.h"
 #include <string.h>
@@ -21,6 +23,16 @@
 //======================================================================================//}
 //                  Private Constants
 //======================================================================================//{
+
+// WARNING: May need to change ISR depending on ADC port used.
+#define TEST_ADC_PORT      ADC1
+#define TEST_ADC_GPIO_PORT GPIOC
+
+typedef enum {
+    TEST_ADC_GPIO_PIN_LOW  = PIN_NUM_11,
+    TEST_ADC_GPIO_PIN_HIGH = PIN_NUM_12,
+    TEST_ADC_GPIO_PIN_POT  = PIN_NUM_13,
+} test_adc_pins_e;
 
 //======================================================================================//}
 //                  Global Variables
@@ -42,9 +54,6 @@ void setup_injected_adc(void);
 //======================================================================================//}
 //                  Public Test Function Implementation
 //======================================================================================//{
-
-// TODO: Add more tests for the various functionalities.
-// - Injected
 
 //============================================================================//{
 //  Function: test_adc
@@ -217,8 +226,8 @@ void adc_in_gpio_setup(void)
 {
     // ADC_IN13
     gpio_handle pin_pc3       = {0};
-    pin_pc3.p_gpiox           = GPIOC;
-    pin_pc3.gpio_conf.pin_num = PIN_NUM_3;
+    pin_pc3.p_gpiox           = TEST_ADC_GPIO_PORT;
+    pin_pc3.gpio_conf.pin_num = (pin_number_e) TEST_ADC_GPIO_PIN_POT;
     pin_pc3.gpio_conf.mode    = GPIO_MODE_ANALOG;
     gpio_init(&pin_pc3);
 }
@@ -227,22 +236,22 @@ void adc_extra_in_gpio_setup(void)
 {
     // ADC_IN13
     gpio_handle pin_pc3       = {0};
-    pin_pc3.p_gpiox           = GPIOC;
-    pin_pc3.gpio_conf.pin_num = PIN_NUM_3;
+    pin_pc3.p_gpiox           = TEST_ADC_GPIO_PORT;
+    pin_pc3.gpio_conf.pin_num = (pin_number_e) TEST_ADC_GPIO_PIN_POT;
     pin_pc3.gpio_conf.mode    = GPIO_MODE_ANALOG;
     gpio_init(&pin_pc3);
 
     // ADC_IN12
     gpio_handle pin_pc2       = {0};
-    pin_pc2.p_gpiox           = GPIOC;
-    pin_pc2.gpio_conf.pin_num = PIN_NUM_2;
+    pin_pc2.p_gpiox           = TEST_ADC_GPIO_PORT;
+    pin_pc2.gpio_conf.pin_num = (pin_number_e) TEST_ADC_GPIO_PIN_HIGH;
     pin_pc2.gpio_conf.mode    = GPIO_MODE_ANALOG;
     gpio_init(&pin_pc2);
 
     // ADC_IN11
     gpio_handle pin_pc1       = {0};
-    pin_pc1.p_gpiox           = GPIOC;
-    pin_pc1.gpio_conf.pin_num = PIN_NUM_1;
+    pin_pc1.p_gpiox           = TEST_ADC_GPIO_PORT;
+    pin_pc1.gpio_conf.pin_num = (pin_number_e) TEST_ADC_GPIO_PIN_LOW;
     pin_pc1.gpio_conf.mode    = GPIO_MODE_ANALOG;
     gpio_init(&pin_pc1);
 }
@@ -254,7 +263,7 @@ void setup_adc(void)
     memcpy(g_adc_handle.regular_config.regular_channel_seq, regular_channels_selected,
            sizeof(regular_channels_selected));
 
-    g_adc_handle.p_adcx                   = ADC1;
+    g_adc_handle.p_adcx                   = TEST_ADC_PORT;
     g_adc_handle.adc_conf.clk_pre         = ADC_CLK_PRE_DIV8;
     g_adc_handle.adc_conf.conversion_mode = ADC_CONVERSION_MODE_SINGLE;
     g_adc_handle.adc_conf.data_alignment  = ADC_DATA_ALIGNMENT_RIGHT;
@@ -275,7 +284,7 @@ void setup_scan_adc(void)
     memcpy(g_adc_handle.regular_config.regular_channel_seq, regular_channels_selected,
            sizeof(regular_channels_selected));
 
-    g_adc_handle.p_adcx                   = ADC1;
+    g_adc_handle.p_adcx                   = TEST_ADC_PORT;
     g_adc_handle.adc_conf.clk_pre         = ADC_CLK_PRE_DIV8;
     g_adc_handle.adc_conf.conversion_mode = ADC_CONVERSION_MODE_SINGLE;
     g_adc_handle.adc_conf.data_alignment  = ADC_DATA_ALIGNMENT_RIGHT;
@@ -301,7 +310,7 @@ void setup_injected_adc(void)
     memcpy(g_adc_handle.injected_config.injected_channel_seq, regular_channels_selected,
            sizeof(regular_channels_selected));
 
-    g_adc_handle.p_adcx                   = ADC1;
+    g_adc_handle.p_adcx                   = TEST_ADC_PORT;
     g_adc_handle.adc_conf.clk_pre         = ADC_CLK_PRE_DIV8;
     g_adc_handle.adc_conf.conversion_mode = ADC_CONVERSION_MODE_SINGLE;
     g_adc_handle.adc_conf.data_alignment  = ADC_DATA_ALIGNMENT_RIGHT;
