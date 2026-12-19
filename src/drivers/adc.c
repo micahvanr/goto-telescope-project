@@ -14,6 +14,7 @@
 #include "nvic.h"
 #include "rcc.h"
 #include "stm32f4xx.h"
+#include <stdint.h>
 
 //======================================================================================//}
 //                  Private Constants
@@ -826,6 +827,7 @@ bool adc_is_overrun(adc_reg_def *const p_adcx)
 
     return p_adcx->SR & ADC_SR_OVR;
 }
+
 //============================================================================//{
 //  Function: adc_on_off
 //  Overview: Enable or disable the ADC peripheral.
@@ -955,12 +957,16 @@ void adc_set_injected_channel_seq(adc_reg_def *const p_adcx,
 
     adc_set_injected_seq_length(p_adcx, seq_length);
 
-    for (uint8_t curr_seq_num = ADC_SEQ_NUM_1; curr_seq_num < seq_length; curr_seq_num++)
+    uint8_t channel_sel      = 0;
+    uint8_t starting_seq_num = ADC_MAX_INJECTED_SEQ_LENGTH - seq_length;
+    // Sequence is converted in ascending order. The channels must be programmed shifted to the top.
+    // So sequence 4 is always programmed while the lower ones may not be.
+    for (uint8_t curr_seq_num = starting_seq_num; curr_seq_num < ADC_MAX_INJECTED_SEQ_LENGTH; curr_seq_num++)
     {
         adc_seq_nums_e const seq_num_in_reg = (curr_seq_num % ADC_NUM_SEQS_IN_EA_REG) * ADC_SEQ_BIT_WIDTH;
-
         p_adcx->JSQR &= ~(ADC_JSQR_JSQ1_MASK << seq_num_in_reg);
-        p_adcx->JSQR |= channel_seq[curr_seq_num] << seq_num_in_reg;
+        p_adcx->JSQR |= (channel_seq[channel_sel] << seq_num_in_reg);
+        channel_sel++;
     }
 }
 
