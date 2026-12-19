@@ -11,6 +11,7 @@
 #include "rtc_test.h"
 #include "test_types.h"
 #include "gpio_test.h"
+#include "tim.h"
 #include "timer_test.h"
 #include "usart_test.h"
 #include "misc_test.h"
@@ -32,7 +33,7 @@
 int main(void)
 {
     // NOTE: Change this variable to run the correct test.
-    test_type_e test = ADC_TEST_IT;
+    test_type_e test = ADC_TEST_INJECTED;
 
     // NOTE: Change "I2C_TEST_MODE" constant to change I2C test mode further.
     uint8_t i2c_test_mode = I2C_TEST_MODE;
@@ -43,6 +44,8 @@ int main(void)
     // Uses PA3
     debug_pin_init();
     debug_button_init();
+
+    tim_delay_init();
 
     // NOTE: Uncomment line below if you want to run the program after button press.
     // while(!read_debug_button());
@@ -152,6 +155,12 @@ int main(void)
             break;
         case ADC_TEST_IT:
             test_adc_it();
+            break;
+        case ADC_TEST_SCAN:
+            test_adc_scan();
+            break;
+        case ADC_TEST_INJECTED:
+            test_adc_injected();
             break;
 
         // Misc tests
